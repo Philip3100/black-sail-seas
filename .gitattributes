@@ -1,0 +1,7 @@
+# 文本按 LF 入库、按平台检出；index.html 约定 CRLF（见发布规范）
+* text=auto eol=lf
+index.html text eol=crlf
+*.py text eol=lf
+*.sql text eol=lf
+*.webp binary
+*.jpg binary
