@@ -10,6 +10,10 @@ _deploy_stash*/
 *.bak
 *.bak.*
 *.bak.html
+# 历史版本备份、原型与旧稿（根目录只保留当前 index.html）
+index_*.html
+_*.html
+_*.txt
 _shot*.html
 _diag*.html
 _rect*.html
