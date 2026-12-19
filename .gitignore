@@ -1,0 +1,24 @@
+# ===== 黑帆海域 · 本地忽略清单 =====
+# 本地测试/自动化目录（.tmp_ref 内含无头浏览器 profile，可达 10GB+，绝不入库）
+.tmp_ref/
+# 美术原型与历史设计稿（非运行文件）
+assets/
+# 旧版场景 JPG（V90 起统一改用 WebP；仅本地留档）
+*_bg.jpg
+# 发布暂存、备份与临时产物
+_deploy_stash*/
+*.bak
+*.bak.*
+*.bak.html
+_shot*.html
+_diag*.html
+_rect*.html
+*.log
+__pycache__/
+*.pyc
+# 编辑器 / 系统
+.workbuddy/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
