@@ -2788,38 +2788,31 @@ add('DK1 · V78：牌面倍率=实际战力（高配/小编制传奇舰长都贴
    const regOnly=cs.indexOf("if(GATE_MODE === 'reg'){ var nk = modNameCheck(name, 'captain')")>=0 && gs.indexOf("if(GATE_MODE==='reg'){var nk=modNameCheck(name,'captain')")>=0;
    return badPass.length===0 && okFail.length===0 && regOnly && modNameCheck('海风小铺','shop').ok && modNameCheck('玫瑰酒','item').ok && !modNameCheck('官方旗舰店','shop').ok;
  })(),'12 个违规/异常船长名全拦、9 个正常名放行；cloudGateSubmit 与本地 gateSubmit 均只在注册分支过滤');
- add('V93-1 · 事件降密度（E1）：90s 航程随机 5–7 张（封顶 8），60s 3–5 张，抖动/同类上限不变',(()=>{
-   const a=[],b=[];for(let i=0;i<80;i++){a.push(eventCount(60,'v93a'+i));b.push(eventCount(90,'v93b'+i));}
-   const A={min:Math.min.apply(null,a),max:Math.max.apply(null,a)},B={min:Math.min.apply(null,b),max:Math.max.apply(null,b)};
-   const ev=makeVoyageEvents('v93j',6,10,[],[]);
-   return CFG.EVENT_MAX===8&&CFG.EVENT_BASE_SEC===14&&CFG.EVENT_SPREAD===1&&CFG.EVENT_MIN===3&&
-     CFG.EVENT_JITTER===.2&&CFG.EVENT_REPEAT_CAP===2&&CFG.EVENT_PULL_WAIT===4&&
-     A.min===3&&A.max===5&&A.max-A.min>=2&&B.min===5&&B.max===7&&B.max-B.min>=2&&
-     ev.length===6&&ev.every((e,i)=>i===0||e.at>ev[i-1].at);
- })(),'V90 时 90s 为 9–11 张；现 60s 3–5 / 90s 5–7 张，随机卡减半，单张事件更有分量');
- add('V93-2 · 事件选项明码标价（E3）：12 类随机事件 + 相遇/航线 NPC/缉盗舰/猎人全部选项带定性代价小字',(()=>{
-   const bak=S;let ok=true,miss=[];
+ add('V94-1 · 撤回 V93-E3 明码标价：事件选项只写动作、无代价/风险小字，盲选不确定性由玩家自己统计；保留 E1 降密度',(()=>{
+   const bak=S;let ok=true,miss=[],n=0;
    try{
     S=makeDefaultState();S.demoMode=false;S.friends=[];S.lobby=null;S.gold=500;S.bounty=10;S.port='黑帆港';S.sta=100;
     S.voyage={from:'黑帆港',to:'渔村港',sea:0,wx:0,segs:[0],hops:1,start:Date.now(),at:Date.now()+90000,fleet:1,mates:[],npcs:[],events:[],reveal:null,holdT:0,fight:null};
-    S.crew=[captainUnit()].concat(makeCrew(4,'v93'));
-    const chk=(t,ev)=>{const c=eventCard(ev);if(!c.opts.length){miss.push(t+':empty');ok=false;}c.opts.forEach(o=>{if(!o.h||o.h.length<2){miss.push(t+':'+o.t);ok=false;}});};
-    ['flotsam','storm','smuggler','calm','derelict','whales','wreck','signal','albatross','isle','pirate','merchant'].forEach((t,i)=>chk(t,{i:0,type:t,seed:'v93h'+i}));
+    S.crew=[captainUnit()].concat(makeCrew(4,'v94'));
+    const chk=(t,ev)=>{const c=eventCard(ev);if(!c.opts.length){miss.push(t+':empty');ok=false;}c.opts.forEach(o=>{n++;if('h' in o||Object.keys(o).length!==3){ok=false;miss.push(t+':'+o.t);}});};
+    ['flotsam','storm','smuggler','calm','derelict','whales','wreck','signal','albatross','isle','pirate','merchant'].forEach((t,i)=>chk(t,{i:0,type:t,seed:'v94h'+i}));
     S.voyage.mates=[{name:'测船',kind:'trader',fleet:1,cargo:{'粮食':3},crew:makeCrew(3,'mm'),from:'黑帆港',to:'渔村港',meetAt:Date.now()}];
-    chk('meet-trader',{i:0,type:'meet',mate:0,seed:'v93m1'});
+    chk('meet-trader',{i:0,type:'meet',mate:0,seed:'v94m1'});
     S.voyage.mates=[{name:'劫掠队',kind:'raider',fleet:2,cargo:{},crew:makeCrew(3,'mr'),from:'黑帆港',to:'渔村港',meetAt:Date.now()}];
-    chk('meet-raider',{i:0,type:'meet',mate:0,seed:'v93m2'});
-    S.voyage.npcs=[{name:'测商船',tag:'商船',kind:'trader'}];chk('npc-trader',{i:0,type:'npc',npc:0,seed:'v93n1'});
-    S.voyage.npcs=[{name:'测海盗',tag:'劫掠小队',kind:'raider'}];chk('npc-raider',{i:0,type:'npc',npc:0,seed:'v93n2'});
+    chk('meet-raider',{i:0,type:'meet',mate:0,seed:'v94m2'});
+    S.voyage.npcs=[{name:'测商船',tag:'商船',kind:'trader'}];chk('npc-trader',{i:0,type:'npc',npc:0,seed:'v94n1'});
+    S.voyage.npcs=[{name:'测海盗',tag:'劫掠小队',kind:'raider'}];chk('npc-raider',{i:0,type:'npc',npc:0,seed:'v94n2'});
     S.voyage.npcs=[{name:'测巡官',tag:'海军',kind:'navy'}];
-    [10,90,140].forEach(b=>{S.bounty=b;chk('npc-navy-'+b,{i:0,type:'npc',npc:0,seed:'v93n3'});});
-    S.bounty=160;S.lobby=null;chk('navy-card',{i:0,type:'navy',seed:'v93k1',at:Date.now()});
-    S.bounty=260;chk('navy-card-2',{i:0,type:'navy',seed:'v93k2',at:Date.now()});
+    [10,90,140].forEach(b=>{S.bounty=b;chk('npc-navy-'+b,{i:0,type:'npc',npc:0,seed:'v94n3'});});
+    S.bounty=160;chk('navy-card',{i:0,type:'navy',seed:'v94k1',at:Date.now()});
+    S.bounty=260;chk('navy-card-2',{i:0,type:'navy',seed:'v94k2',at:Date.now()});
    }catch(e){ok=false;miss.push('ERR:'+e.message);}
    S=bak;
    const src=eventCard.toString(),rs=renderSailing.toString();
-   return ok&&miss.length===0&&src.indexOf('O=(t,k,dis,h)')>=0&&rs.indexOf('evtip')>=0&&rs.indexOf('esc(o.h)')>=0;
- })(),'选项按钮不变，按钮下多一行 8.5px 小字（如「可能接战 · 胜有赏金」「花 60 金 · 得 2 货」），不再盲选');
+   const blind=src.indexOf('O=(t,k,dis,h)')<0&&src.indexOf('evtip')<0&&src.indexOf('evopt')<0&&rs.indexOf('evtip')<0&&rs.indexOf('evopt')<0&&rs.indexOf('o.h')<0;
+   const e1=CFG.EVENT_MAX===8&&CFG.EVENT_BASE_SEC===14&&CFG.EVENT_SPREAD===1;
+   return ok&&miss.length===0&&n>=30&&blind&&e1;
+ })(),'选项仍是纯动作按钮（如「接舷开打 / 绕开 / 塞钱通过 · 30 金」），不预告风险与收益；E1 降密度保留');
 /* v56：巡检里会临时切页验证关隘/驻守卡，收尾把真实场景切回 S.page，避免工具面板回来后画面与状态错页 */
  try{if(typeof S!=='undefined'&&S&&S.page){render();if(typeof go==='function')go(S.page);}}catch(e){}
  return out;

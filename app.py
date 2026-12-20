@@ -6,8 +6,9 @@
    与本地巡检脚本 audit.js（V83：runAudit 从首页剥离，联机域不加载）；其余路径（备份、
    测试脚本、assets 设计稿、.tmp_ref、目录列表）一律 404 —— 杜绝公开目录与备份泄漏。
 3. 文本资源（html/js/json/css/svg）按 Accept-Encoding 响应 gzip，结果按 (mtime,size)
-   缓存，index.html 约 459 KB → gzip 约 156 KB（V93 事件体验：随机事件降密度 EVENT_MAX 8 /
-   EVENT_BASE_SEC 14 / SPREAD 1，选项按钮下加定性代价小字，纯客户端无 SQL；V92 合规补丁：
+   缓存，index.html 约 456 KB → gzip 约 155 KB（V94 事件体验：保留 E1 降密度 EVENT_MAX 8 /
+   EVENT_BASE_SEC 14 / SPREAD 1，撤回 V93-E3 明码标价小字（事件选项保持盲选，代价由玩家
+   自己玩出规律），纯客户端无 SQL；V92 合规补丁：
    在 V91「商业街店名/商品名过审（客户端 modNameCheck + 云端 bs_name_check / bs_shop /
    bs_street）」基础上——注册船长名同样过审：客户端 cloudGateSubmit / gateSubmit 仅在注册
    分支用 modNameCheck(name,'captain') 拦截（1–12 字，与店名/商品名同一词表；登录不拦，老号

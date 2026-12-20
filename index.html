@@ -158,9 +158,6 @@ body.jailmode .hot{opacity:.28;pointer-events:none}
 .vbar{height:7px;margin:5px 0 7px;background:rgba(0,0,0,.5);border:1px solid var(--line);border-radius:4px;overflow:hidden}
 .vbar i{display:block;height:100%;background:linear-gradient(90deg,#8a6a35,#f0cf85);transition:width 1s linear}
 .evh{color:#f0cf85;margin-top:2px}.evb{margin-top:8px;gap:6px}.evb .ibtn{background:rgba(44,122,120,.32)}
-/* v93 E3：事件选项下明码标价（定性代价/风险，不给精确数值） */
-.evb .evopt{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-width:0;flex:0 1 auto}
-.evb .evtip{display:block;font-size:calc(8.5px*var(--ui));line-height:1.25;color:#a7bdc0;text-align:center;max-width:calc(104px*var(--ui));text-shadow:0 1px 2px #000}
 .jnum{font-size:30px;color:var(--goldl);letter-spacing:2px;text-align:center;text-shadow:0 2px 6px #000;line-height:1.2}
 .jnum small{font-size:12px;color:var(--txt2)}
 .tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;margin-bottom:4px}
@@ -693,7 +690,8 @@ const CFG={LOOT_CAP:900,K:1.7,HP_RATIO:.9,DECAY:.08,MORALE_C:.005,MORALE_BASE:50
  /* 综合战力与撤离判定 */
  POWER_MORALE_C:.004,POWER_MANEUVER_C:.02,RETREAT_FLOOR:.5,RETREAT_CAP:.9,
  RETREAT_FAIL_MORALE:4,PIN_MORALE:6,
- REPAIR_WOOD:20,REPAIR_GOLD:80,/* v93 E1 事件降密度：EVENT_BASE_SEC 8→14 / EVENT_MAX 12→8 / SPREAD 2→1（90s 随机 5–7 张，原 9–11 张） */
+ REPAIR_WOOD:20,REPAIR_GOLD:80,/* v93 E1 事件降密度：EVENT_BASE_SEC 8→14 / EVENT_MAX 12→8 / SPREAD 2→1
+   （V94 保留 E1，撤回 E3 明码标价小字：事件选项保持盲选，代价由玩家自己统计） */
 EVENT_MAX:8,EVENT_BASE_SEC:14,EVENT_SPREAD:1,EVENT_MIN:3,EVENT_JITTER:.2,EVENT_REPEAT_CAP:2,EVENT_PULL_WAIT:4,
  /* v40 骑砍式六阶战力表：普通兵五阶封顶 3.9×，六阶传奇 4.5×（仅比王牌强 15%）。
     主角/同伴在坐镇指挥里就是高级兵 + 装备优势，不一个人顶六个兵；
@@ -3153,16 +3151,15 @@ function currentEvent(){
 }
 function eventCard(ev){
  const r=PRNG(ev.seed),c={title:'',desc:'',opts:[]};
- /* v93：选项带第四参 h＝定性代价小字（明码标价但不剧透精确数值）；k 仍是真实选项编号 */
- const O=(t,k,dis,h)=>({t:t,v:ev.i+':'+k,dis:!!dis,h:h||''});
+ const O=(t,k,dis)=>({t:t,v:ev.i+':'+k,dis:!!dis});
  if(ev.type==='pirate'){
   c.title='海盗小艇 · '+skirmishSize('pirate')+' 人';
   c.desc='歪斜的破帆小艇靠过来，甲板上几个人影晃着刀，看样子是冲着你这船货来的。';
-  c.opts=[O('接舷开打','0',false,'可能接战 · 胜有赏金'),O('绕开','1',false,'无风险 · 无收益'),O('塞钱通过 · 30 金','2',S.gold<30,'花 30 金 · 不战')];
+  c.opts=[O('接舷开打','0'),O('绕开','1'),O('塞钱通过 · 30 金','2',S.gold<30)];
  }else if(ev.type==='merchant'){
   c.title='落单商队 · '+skirmishSize('merchant')+' 人';
   c.desc='一艘吃水很深的商船掉了队，护船炮都盖着帆布，桅顶的旗也降了半截。';
-  c.opts=[O('抢货','0',false,'可能接战 · 涨通缉'),O('放行','1',false,'无风险 · 声望 +'),O('拿钱换货 · 80 金','2',S.gold<80,'花 80 金 · 得 2 货')];
+  c.opts=[O('抢货','0'),O('放行','1'),O('拿钱换货 · 80 金','2',S.gold<80)];
  }else if(ev.type==='meet'){
   const m=(S.voyage.mates||[])[ev.mate||0]||{name:'同航线的船',to:S.voyage.to,kind:'trader',fleet:1,cargo:{},crew:[]};
   const raid=m.kind==='raider';
@@ -3172,11 +3169,11 @@ function eventCard(ev){
    (raid?('对方 '+m.fleet+' 船空舱结伴、'+m.crew.length+' 名 '+avgTier(buildSide(m.crew,m.crew.length,1,50,4)).toFixed(1)+
      ' 阶水手，货舱空着，人手却不少；'+
      (fleetSize(S.lobby)>1?'你们 '+fleetSize(S.lobby)+' 船同行，兵力合并，动不动手由队长拍板。':'你孤身一船，动手前先掂量。')):
-    ('对方满载 '+Object.keys(m.cargo||{}).reduce((a,g)=>a+m.cargo[g],0)+' 件货，护卫 '+m.crew.length+' 人，'+
-     '去 '+m.to+' 的船长也在掂量要不要动手。'))+
+    ('对方满载 '+Object.keys(m.cargo||{}).reduce((a,g)=>a+m.cargo[g],0)+' 件货，护卫 '+m.crew.length+' 人，'
+     +'去 '+m.to+' 的船长也在掂量要不要动手。'))+
    (raid?' 打赢能抢对方的金币和物资——黑吃黑在这片海上很正常。':' 打赢能抢对方的货——黑吃黑在这片海上很正常。')+
    (fleetSize(S.lobby)>1?' 你们 '+fleetSize(S.lobby)+' 船同行，抢来的金币按各船战力分账。':'');
-  c.opts=[O('并肩航行','0',false,'士气 + · 分到粮'),O('交换行情','1',false,'声望 + · 听行情'),O('抢先超车','2',false,'耗体力 · 提前到'),O(raid?'⚔ 迎击劫掠队':'⚔ 打劫这艘船','3',false,'接战 · 胜者分账')];
+  c.opts=[O('并肩航行','0'),O('交换行情','1'),O('抢先超车','2'),O(raid?'⚔ 迎击劫掠队':'⚔ 打劫这艘船','3')];
  }else if(ev.type==='npc'){
   const p=(S.voyage.npcs||[])[ev.npc||0]||{name:'海上的船',tag:'NPC',kind:'trader'};
   const ti=npcTier(ev,p),tline='看旗号：'+ti.label+' · '+tierRel(ti.key,ti.mult)+'。';
@@ -3184,9 +3181,9 @@ function eventCard(ev){
    const band=navyBand(S.bounty),cost=navyPayCost();
    c.title='航线 NPC · '+p.name+'（'+p.tag+' · '+ti.label+'）';
    c.desc='这条海段常跑的海军船，不是玩家：'+p.name+' 船头一横拦在航线上。'+tline;
-   if(band===0)c.opts=[O('打招呼','0',false,'多半放行 · 涨声望'),O('逃跑','1',false,'脱离 · 无收益'),O('⚔ 迎击','2',false,'接战 · 胜得金币')];
-   else if(band===1)c.opts=[O('给钱了事 · '+cost+' 金','0',S.gold<cost,'花钱免战 · 通缉越高越贵'),O('逃跑','1',false,'脱离 · 无收益'),O('⚔ 迎击','2',false,'接战 · 胜得金币')];
-   else c.opts=[O('投降','0',false,'缴钱货 · 押回出发港'),O('逃跑','1',false,'赌船速 · 败则被迫接战'),O('⚔ 迎击','2',false,'接战 · 败则入狱')];
+   if(band===0)c.opts=[O('打招呼','0'),O('逃跑','1'),O('⚔ 迎击','2')];
+   else if(band===1)c.opts=[O('给钱了事 · '+cost+' 金','0',S.gold<cost),O('逃跑','1'),O('⚔ 迎击','2')];
+   else c.opts=[O('投降','0'),O('逃跑','1'),O('⚔ 迎击','2')];
   }else{
    const trade=p.kind==='trader'||p.kind==='smuggler',pirate=isNpcPirate(p),aggro=pirate&&npcPirateAggro(ev,p);
    c.title='航线 NPC · '+p.name+'（'+p.tag+' · '+ti.label+'）';
@@ -3197,7 +3194,7 @@ function eventCard(ev){
               :'这伙人今天看着还算克制，可黑吃黑的海面上，谁也不敢把话说死。'))
      :(trade?'船舷边摆着货样，像是做买卖的。':(p.kind==='pilot'?'船头挂着引航灯，像是熟悉水道的引航船。':'看着不像善茬，也可能只是路过。')))+
     tline+'真人相遇时 NPC 事件一律让位。';
-   c.opts=[O('保持航向','0',false,pirate?'可能遭先手':'无风险'),O(trade?'靠过去交易 · 60 金':'打个招呼','1',trade&&S.gold<60,trade?'花 60 金 · 得 2 货':('声望 +'+(pirate?' · 可能遭先手':''))),O('⚔ 接舷开打','2',false,'接战 · 胜得金币')];
+   c.opts=[O('保持航向','0'),O(trade?'靠过去交易 · 60 金':'打个招呼','1',trade&&S.gold<60),O('⚔ 接舷开打','2')];
   }
  }else if(ev.type==='navy'){
   const ti=navyCardTier(ev);
@@ -3206,45 +3203,45 @@ function eventCard(ev){
    const nm=hunterName(ev),T=navyCardWT(),cost=hunterToll(T);
    c.title='⚠ 悬赏猎人 · '+nm+' · 通缉 '+S.bounty;
    c.desc='码头告示栏贴满赏金令：'+nm+' 带着赏金船缀上了你，船头刻着「缉盗领赏」。看旗号：悬赏猎人（约 '+hunterCrew(T)+' 人）· 你落单出海，正是他们下手的时机。';
-   c.opts=[O('⚔ 迎击','0',false,'接战 · 胜夺赏金 · 败被押'),O('缴买路钱 · '+cost+' 金','1',S.gold<cost,'花钱免战 · 不涨通缉'),O('🏃 逃跑','2',false,'赌船速 · 败则被迫接战')];
+   c.opts=[O('⚔ 迎击','0'),O('缴买路钱 · '+cost+' 金','1',S.gold<cost),O('🏃 逃跑','2')];
   }else{
    c.title='⚠ 海军缉盗舰 · '+ti.label+' · 通缉 '+S.bounty+'（≥'+CFG.WANTED_NAVY_GUILD+'）';
    c.desc='缉盗舰挂着总督旗横插过来，弩箭上了弦，炮门也推开了。看旗号：'+ti.label+'（约 '+navyCardCrew(ti)+' 人）· '+navyCardRel(ev,ti)+'。';
-   c.opts=[O('⚔ 迎击','0',false,'接战 · 按档涨通缉'),O('投降','1',false,'入狱 · 洗白部分通缉'),O('逃跑','2',false,'赌船速 · 败则被迫接战')];
+   c.opts=[O('⚔ 迎击','0'),O('投降','1'),O('逃跑','2')];
   }
  }else if(ev.type==='flotsam'){
   c.title='漂流物';c.desc='浪里浮着一只破木箱和几段散落的桅材。';
-  c.opts=[O('打捞木箱','0',false,'多半捞到粮'),O('拆桅材','1',false,'多半得木材'),O('摸箱底','2',false,'多半捡到金')];
+  c.opts=[O('打捞木箱','0'),O('拆桅材','1'),O('摸箱底','2')];
  }else if(ev.type==='storm'){
   c.title='风暴前沿';c.desc='云墙压过来，风里带着雨腥味，甲板已经开始晃。';
-  c.opts=[O('收帆硬扛','0',false,'船掉耐久'),O('抛货减载','1',false,'丢 1 货 · 船无损'),O('加速冲过','2',false,'耗体力 · 提前到')];
+  c.opts=[O('收帆硬扛','0'),O('抛货减载','1'),O('加速冲过','2')];
  }else if(ev.type==='smuggler'){
   c.title='海上走私贩';c.desc='一条不打旗号的小船贴过来，船老大掀开油布一角，兜售来路不明的货。';
-  c.opts=[O('低价看货 · 60 金','0',S.gold<60,'花 60 金 · 得 2 货'),O('举报','1',false,'声望 + · 通缉 −'),O('无视','2',false,'无事发生')];
+  c.opts=[O('低价看货 · 60 金','0',S.gold<60),O('举报','1'),O('无视','2')];
  }else if(ev.type==='calm'){
   c.title='风平浪静';c.desc='海面安静，帆鼓着微风，正好喘口气、看看海图。';
-  c.opts=[O('观测海图','0',false,'体力 +'),O('甲板放歌','1',false,'士气 +'),O('继续航行','2',false,'无事发生')];
+  c.opts=[O('观测海图','0'),O('甲板放歌','1'),O('继续航行','2')];
  }else if(ev.type==='derelict'){
   c.title='无人船';c.desc='一条小船的帆斜挂着，在浪里打转，甲板上像是有个人影，又像只是挂着件旧衣。';
-  c.opts=[O('无视','0',false,'无事发生'),O(hasSailor()?'派人探查':'亲自去看','1',false,hasSailor()?'有伤亡风险 · 得金+货':'船长重伤 · 得金')];
+  c.opts=[O('无视','0'),O(hasSailor()?'派人探查':'亲自去看','1')];
  }else if(ev.type==='whales'){
   c.title='鲸群过境';c.desc='一大群巨鲸带着幼鲸横穿航线，水柱在船边此起彼伏。';
-  c.opts=[O('投喂观鲸','0',false,'耗粮 · 士气 +'),O('绕行','1',false,'无事发生'),O('下叉捕鲸','2',false,'耗体力 · 得金')];
+  c.opts=[O('投喂观鲸','0'),O('绕行','1'),O('下叉捕鲸','2')];
  }else if(ev.type==='wreck'){
   c.title='沉船残骸';c.desc='暗礁边半沉着一艘旧商船，断桅还露在水面上，浪一打就晃。';
-  c.opts=[O('靠过去打捞','0',false,'耗体力 · 得金+货'),O('拆断桅','1',false,'得木材 · 船掉耐久'),O('绕开','2',false,'无事发生')];
+  c.opts=[O('靠过去打捞','0'),O('拆断桅','1'),O('绕开','2')];
  }else if(ev.type==='signal'){
   c.title='旗语船队';c.desc='远处三艘商船排成一列，朝你打起旗语。';
-  c.opts=[O('靠过去做买卖 · 35 金','0',S.gold<35,'花 35 金 · 得 2 货'),O('回旗致意','1',false,'有粮换金 · 否则声望 +'),O('保持航向','2',false,'无事发生')];
+  c.opts=[O('靠过去做买卖 · 35 金','0',S.gold<35),O('回旗致意','1'),O('保持航向','2')];
  }else if(ev.type==='albatross'){
   c.title='信天翁';c.desc='一只信天翁贴着桅杆盘旋，怎么赶都不走。';
-  c.opts=[O('撒把干粮','0',false,'耗粮 · 士气声望 +'),O('跟它走','1',false,'耗体力 · 提前到'),O('不理它','2',false,'无事发生')];
+  c.opts=[O('撒把干粮','0'),O('跟它走','1'),O('不理它','2')];
  }else if(ev.type==='isle'){
   c.title='无名小岛';c.desc='海图上没标出的一座小岛，沙滩上有一点东西在反光。';
-  c.opts=[O('登岛看看','0',false,'耗体力 · 金币或货'),O('绕岛观察','1',false,'声望 +'),O('按原航线走','2',false,'无事发生')];
+  c.opts=[O('登岛看看','0'),O('绕岛观察','1'),O('按原航线走','2')];
  }else{
   c.title='风平浪静';c.desc='海面安静，帆鼓着微风，正好喘口气。';
-  c.opts=[O('继续航行','0',false,'无事发生')];
+  c.opts=[O('继续航行','0')];
  }
  return c;
 }
@@ -3274,7 +3271,7 @@ function renderSailing(){
    const c=eventCard(ev);
    h+='<div class="fh evh">⚓ '+c.title+'</div><div class="fn">'+c.desc+'</div>';
    if(isFleetLeader()){h+='<div class="fb evb">';
-    for(const o of c.opts)h+='<div class="evopt">'+btn(o.t,'vevent',o.v,!!o.dis)+(o.h?'<span class="evtip">'+esc(o.h)+'</span>':'')+'</div>';
+    for(const o of c.opts)h+=btn(o.t,'vevent',o.v,!!o.dis);
     h+='</div>';}
    else h+='<div class="fn ok">⏳ 等待队长处理这起船队事件…</div>';
   }else{
