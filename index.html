@@ -267,6 +267,19 @@ body.jailmode .hot{opacity:.28;pointer-events:none}
 .scene-tavern .mbtn .t1{font-size:calc(12.5px*var(--ui))}
 .scene-tavern .mbtn .t2{font-size:calc(9.2px*var(--ui));margin-top:2px}
 .scene-tavern .mbtn .ar{font-size:16px}
+/* V98：酒馆通缉榜（悬赏 ≥80 真人；板内滚动，点一行看详情） */
+.scene-tavern .wboard{flex:0 0 auto;max-height:32%;margin-top:4px;padding-top:3px;
+ border-top:1px dashed rgba(217,166,75,.36);overflow-y:auto;scrollbar-width:none}
+.scene-tavern .wboard::-webkit-scrollbar{display:none}
+.scene-tavern .wbh{display:flex;align-items:center;gap:5px;font-size:calc(9.6px*var(--ui));color:var(--goldl);letter-spacing:1px}
+.scene-tavern .wbh em{font-style:normal;color:var(--txt2);letter-spacing:0;font-size:calc(9px*var(--ui))}
+.scene-tavern .wbh .wmore{margin-left:auto;color:var(--goldl);text-decoration:underline;cursor:pointer;letter-spacing:0}
+.scene-tavern .wrow{display:flex;align-items:center;gap:5px;width:100%;margin-top:2px;padding:2px 5px;
+ background:rgba(6,20,26,.56);border:1px solid rgba(217,166,75,.22);border-radius:4px;
+ font-family:inherit;font-size:calc(9.4px*var(--ui));color:var(--txt2);text-align:left;cursor:pointer;line-height:1.35}
+.scene-tavern .wrow b{color:var(--goldl);font-weight:600;white-space:nowrap}
+.scene-tavern .wrow .wl{opacity:.86;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scene-tavern .wrow .wb{color:#e06b57;font-weight:700;margin-left:auto;white-space:nowrap}
 /* 港口标题 / 徽标 / 目的地卡 */
 .ptitle{font-size:17px;color:var(--goldl);letter-spacing:3px;text-shadow:0 2px 5px #000;margin-bottom:4px}
 .psub{font-size:9.5px;color:var(--txt2);letter-spacing:1px;margin-left:6px}
@@ -921,14 +934,14 @@ EVENT_MAX:8,EVENT_BASE_SEC:14,EVENT_SPREAD:1,EVENT_MIN:3,EVENT_JITTER:.2,EVENT_R
     通缉 ≥120 拦截 ×3 / ≥80 ×2；通缉封顶 157 后打劫收益减半；撤离加船速差；
     组队最多 ALLY_MAX 名队友（含队长共 5 人） */
  WANTED_NAVY_GUILD:150,WANTED_RAID_DIM:157,RAID_LOOT_DIM:.5,
- /* v62 三档遭遇（方案 A：相对玩家当前综合战力 P）：弱 0.70P / 平 1.00P / 强 1.35P，
-   声望或通缉档 T（0–6）只推概率：弱 50−5T% / 强 15+3.5T%（平档吃剩余）；强档 T>3 后每档 +0.03 封 1.45；
+ /* V98 三档遭遇（绝对档）：同档混编参考队基准 E(T) 上乘 弱 0.935 / 平 1.00 / 强 1.05（平档约五五开）；
+   声望/通缉档 T（0–36）只决定基准强敌是谁，弱 35% / 强 25% 为固定权重（按身份微调，平档吃余量）；
    连败 ≥2 次或可战 ≤3 人不出强档（保底）。档位战前明示：斥候小队 / 本队 / 倾巢主力（海军 巡逻艇 / 巡逻舰 / 旗舰）。 */
- TIER_WEAK:.70,TIER_EVEN:1,TIER_STRONG:1.35,TIER_STRONG_CAP:1.45,TIER_STRONG_PER_T:.03,TIER_STRONG_FREE_T:3,
+ TIER_WEAK:.935,TIER_EVEN:1,TIER_STRONG:1.05,TIER_STRONG_CAP:1.45,TIER_STRONG_PER_T:.03,TIER_STRONG_FREE_T:3,   /* V98：三档 = 绝对档基准 E(T) × 0.935 / 1.00 / 1.05 */
  TIER_W_SHARE:50,TIER_W_DROP:5,TIER_S_SHARE:15,TIER_S_RISE:3.5,TIER_MERCY_CREW:3,
- /* v62 缉盗舰（通缉 ≥150 必遇）不再镜像玩家：按通缉派兵（6 + 通缉/25，5–40 人；档位再 ×0.8/1/1.25）、
-    官军兵种模板、阶位按通缉绝对档（0.7 + 0.75×floor(通缉/60)，封 5）、船系数 1.00 + 0.05×通缉档（封 1.35）
-    再乘档位倍率、机动 = 玩家 × 0.80、士气 80；缉盗舰也抽三档，概率档按 (通缉−150)/75 封 6。 */
+ /* V98 缉盗舰：按悬赏绝对线换算同档 T，强度 = 等价档表 E(T)；悬赏 ≥V98_BOUNTY_TOP(570) 改「制裁缉盗舰」= 镜像你队整编。
+    v62 旧口径（按通缉派兵 5–40 人、官军兵种模板、阶位 0.7+0.75×floor(通缉/60) 封 5、船系数 1.00+0.05×通缉档 封 1.35、
+    机动 0.80、士气 80；缉盗舰也抽三档、概率档 (通缉−150)/75 封 6）已由 V98 的 navyCardTier / navyCardFoe 取代。 */
  NAVY_CARD_CREW_BASE:6,NAVY_CARD_CREW_PER:25,NAVY_CARD_CREW_MIN:5,NAVY_CARD_CREW_MAX:40,
  NAVY_CARD_TIER_SPAN:75,NAVY_CARD_TIER_BASE:.7,NAVY_CARD_TIER_STEP:.75,NAVY_CARD_TIER_BY:60,
  NAVY_CARD_TIER_MAX:5,NAVY_CARD_TIER_JITTER:1.6,
@@ -936,13 +949,14 @@ EVENT_MAX:8,EVENT_BASE_SEC:14,EVENT_SPREAD:1,EVENT_MIN:3,EVENT_JITTER:.2,EVENT_R
  NAVY_CARD_MANEUVER:.8,NAVY_CARD_MORALE:80,
  NAVY_CARD_BRANCH:[0,2,0,3,0,2,1],
  /* v65 B①+C+悬赏猎人（通缉 ≥150 必遇缉盗舰；旧名「缉私舰」改为剿盗味道的海军旗号）：
-    B① 被押按通缉 10% 洗白（25–80），投降仍固定 10；S.jail.clear 记实际洗白点。
-    C 缉盗舰三档概率专用：弱 44−8T（下限 3）/ 强 21+4.5T（10–48）/ 平吃余量；打赢按档涨通缉 弱+2 / 平+5 / 强+12。
+    B① V98：被押 / 投降 / 坐牢统一按当前悬赏 20%–25% 洗白（封 25–80）；S.jail.clear 记实际洗白点。
+    C V98：三档固定权重（弱 35% / 强 25%，缉盗舰 w−10 / s+5，平档吃余量）；打赢按档涨通缉 弱+2 / 平+5 / 强+12。
     悬赏猎人：只拦通缉 T≥1 的孤狼（队伍 1 人），且该趟缉盗舰抽到弱/平档时按 20%+3%T 改判成猎人；
     强度按玩家单人基准：人数 = 可战×(0.80+0.06T)、阶位 = 玩家均阶+1 封 5、船系数 1.10+0.04T、士气 85、机动×1.10；
     迎击赢夺赏金 120+50T 金 / 声望+4 / 通缉+8，输则被押送官府（与正常战败同走 imprison 洗白），
     缴买路钱 80+40T 金走人（不战、不涨通缉）。 */
- WANTED_CLEAR_RATE:.10,WANTED_CLEAR_MIN:25,WANTED_CLEAR_MAX:80,
+ /* V98：坐牢 / 投降 / 被玩家押走同一口径——按当前悬赏 20–25%（每次随机取）洗白，仍封 25–80 点 */
+ WANTED_CLEAR_RATE:.20,WANTED_CLEAR_SPAN:.05,WANTED_CLEAR_MIN:25,WANTED_CLEAR_MAX:80,
  NAVY_CARD_W_BASE:44,NAVY_CARD_W_DROP:8,NAVY_CARD_W_MIN:3,
  NAVY_CARD_S_BASE:21,NAVY_CARD_S_RISE:4.5,NAVY_CARD_S_MIN:10,NAVY_CARD_S_MAX:48,
  NAVY_CARD_WANTED_WEAK:2,NAVY_CARD_WANTED_EVEN:5,NAVY_CARD_WANTED_STRONG:12,
@@ -976,7 +990,7 @@ EVENT_MAX:8,EVENT_BASE_SEC:14,EVENT_SPREAD:1,EVENT_MIN:3,EVENT_JITTER:.2,EVENT_R
     服刑只洗掉四成通缉（10 点 < 一次打劫的 12 点），通缉惩罚链不再被净负击穿 */
  SURRENDER_FINE_BASE:40,SURRENDER_FINE_T:12,SURRENDER_FINE_CARGO:.12,
  SURRENDER_CARGO:.25,SURRENDER_MORALE:4,SURRENDER_CLEAR:.4,
- THREAT_LOOT:.12,THREAT_REP_GAIN:.15,THREAT_XP:.1,
+ THREAT_LOOT:.025,THREAT_REP_GAIN:.03,THREAT_XP:.017,   /* V98：档位 0–36，系数按「36 档≈旧 6 档顶点」换算 */
  /* v26 动态供求：买多涨、卖多跌；贵货市场更薄；水位越深冲击越大；涨跌都有硬边界 */
  /* v55 行情冲击软化：满舱买卖买价涨幅 ≤22%、卖价跌幅 ≤18%；
     大本钱跑商回到 150–400 金/趟（200 次模拟验证），仍保留越买越贵的边际递减 */
@@ -1008,7 +1022,21 @@ EVENT_MAX:8,EVENT_BASE_SEC:14,EVENT_SPREAD:1,EVENT_MIN:3,EVENT_JITTER:.2,EVENT_R
  GARRISON_AUTO_WAIT:30,
  /* v77 航行中强制战斗卡 / 战斗页自动迎击倒计时（秒；后台暂停，超时自动迎击） */
  VOYAGE_FIGHT_WAIT:30,
- GARRISON_TRAFFIC_GOLD_MIN:150,GARRISON_TRAFFIC_GOLD_SPAN:700};
+ GARRISON_TRAFFIC_GOLD_MIN:150,GARRISON_TRAFFIC_GOLD_SPAN:700,
+ /* V98：名望绝对档 0–36（每 40 名望 = 1 档）+ 悬赏绝对线 6×1.3^(悬赏/25−1) + 超档制裁舰。
+    V98_FLAT：同编制平档基准倍率（实测补掉先手/海况带来的约 +5~6% 己方优势 → 平档约五五开）。
+    V98_GROWTH：28–36 档参考编制强度成长（28 档起 1.00 → 36 档毛 2.24 倍，为 2–5 船队伍准备）。
+    V98_TOP_DAMP：33–36 顶段再乘（从 33 档逐档降，36 档 = ×0.85）。 */
+ V98_PROTO:1,FAME_TIER_REP:40,FAME_TIER_MAX:36,
+ V98_BAND_W:35,V98_BAND_S:25,
+ V98_FLAT:1.06,V98_GROWTH:2.108,V98_TOP_DAMP:.85,V98_TOP_FROM:32,
+ V98_BOUNTY_TOP:570,
+ V98_REP_LOSS:.10,V98_REP_LOSS_MIN:5,
+ V98_GOLD_SEIZE:.15,V98_GOLD_SEIZE_CAP:300,
+ V98_JAIL_BOUNTY_MIN:80,V98_JAIL_REWARD_BASE:40,V98_JAIL_REWARD_MULT:4,V98_JAIL_REWARD_CAP:800,V98_JAIL_REWARD_REP:5,
+ V98_WANTED_BOARD_CAP:50,
+ V98_SANC_CHANCE_BASE:.2,V98_SANC_CHANCE_STEP:.1,V98_SANC_CHANCE_CAP:.6,
+ V98_SANC_MULT_W:.90,V98_SANC_MULT_E:1.05,V98_SANC_MULT_S:1.12};
 /* 航程现实等待（秒）：统一一倍速，没有快进档；等待期由事件卡填满，不瞬间抵达。
    v67：每段 60 → 90 秒（单段 90 秒、跨 2 段 135 秒），90 秒的相遇窗口让同航线的船必定有时间重叠
    （可并肩，也可打劫抢货）；跨 2 段按 CROSS_SEC 拉长。
@@ -1267,17 +1295,115 @@ function resolveBattle(A,B,sea,seed){
 }
 /* v39 威胁档：声望与通缉两条独立曲线；敌方战力锚定我方综合战力，绝不无限膨胀 */
 function clampNum(v,a,b){return Math.max(a,Math.min(b,v));}
-function repTier(st){return Math.floor(Math.max(0,(st||S).rep||0)/CFG.THREAT_REP);}
+function repTier(st){return clampNum(Math.floor(Math.max(0,(st||S).rep||0)/CFG.THREAT_REP),0,CFG.FAME_TIER_MAX);}
 function navyTier(st){return Math.floor(Math.max(0,(st||S).bounty||0)/CFG.THREAT_WANTED);}
+/* ===== V98：名望绝对档（0–36）+ 悬赏绝对线 + 超档制裁舰 =====
+   参考编制 R(t)：每档「正常混编队」的船 / 人数 / 头目 / 兵阶分布 / 士气 / 机动（含约三成低阶新兵）。
+   普通遭遇敌人 = 同一张参考编制（同人数、同阶位分布、同船系数），只把全队 buff 缩放到目标战力：
+     E(t) = P_ref(t) × V98_FLAT × 成长(t) × 顶段(t)
+   同档 平档 = 同编制同强度（实测约五五开）；弱/强档 = E(t) × 0.935 / 1.05（弱档约 75~85% 胜率 / 强档约 20~25% 胜率）。
+   28–36 档单船参考玩家已跟不上（成长为 1.00→2.24，33–36 再逐档乘到 0.85），留给 2–5 船队伍；
+   名望 > 36 档（声望 ≥1480）或悬赏 ≥570 → 制裁舰：镜像己方舰队 × 0.90 / 1.05 / 1.12。 */
+const V98_ARCH=[['sloop',0,5],['brig',6,9],['frigate',10,15],['galleon',16,36]];
+const V98_DIST=[
+ [5,  {1:1}],
+ [9,  {1:.50,2:.50}],
+ [12, {1:.40,2:.25,3:.35}],
+ [16, {1:.34,2:.20,3:.22,4:.24}],
+ [19, {1:.30,2:.15,3:.16,4:.20,5:.19}],
+ [26, {1:.24,2:.12,3:.16,4:.22,5:.26}],
+ [27, {1:.15,2:.10,3:.15,4:.25,5:.35}],
+ [30, {1:.10,2:.07,3:.13,4:.25,5:.45}],
+ [33, {1:.06,2:.05,3:.09,4:.22,5:.58}],
+ [36, {1:.04,2:.03,3:.06,4:.17,5:.70}]
+];
+function v98Arch(t){for(const a of V98_ARCH)if(t>=a[1]&&t<=a[2])return a;return V98_ARCH[3];}
+function v98Recipe(t){
+ t=clampNum(Math.round(t),0,CFG.FAME_TIER_MAX);
+ const a=v98Arch(t),sh=shipData(a[0]),cap=sh.cap+Math.min(6,Math.floor(t/2));
+ let dist=V98_DIST[V98_DIST.length-1][1],k=1;
+ for(const q of V98_DIST){if(t<=q[0]){dist=q[1];k=1;for(const j in dist)k=Math.max(k,+j);break;}}
+ return {t:t,ship:a[0],sh:sh,k:k,dist:dist,
+  heads:1+Math.min(sh.heroes,Math.floor(t/3)),
+  hT:Math.max(1,Math.min(HERO_TIER,1+Math.floor(t/4))),
+  n:Math.max(2,Math.min(cap,Math.round(cap*Math.max(.25,Math.min(.92,.25+.06*t))))),
+  buff:t>=3?.12:0,
+  morale:Math.min(100,76+(t>=9?6:0)+(t>=20?2:0)),
+  man:sh.speed*.6+(t>=6?1.5:0),
+  shipF:t<3?1.15:shipFactorOf({...sh,dur:sh.maxdur})};
+}
+/* 混编水手：头目（船长+英雄，按档位阶）在前，其余水手按分布分到各阶（兵种轮转） */
+function v98Crew(r,n){
+ const out=[],hb=['炮击','瞭望','登船','帆缆'],e=Math.min(r.heads,n);
+ for(let i=0;i<e;i++)out.push({id:'eh'+i,shipId:'enemy',branch:hb[i%4],tier:r.hT,alive:true,hurt:false,hero:true,name:'头目'});
+ const sailors=Math.max(0,n-e),cnt={};let tot=0;
+ for(let q=1;q<=r.k;q++){cnt[q]=Math.floor(sailors*(r.dist[q]||0));tot+=cnt[q];}
+ let left=sailors-tot,q=1,idx=0;
+ while(left>0){if(r.dist[q]){cnt[q]++;left--;}q=q%r.k+1;}
+ for(let tq=1;tq<=r.k;tq++)for(let j=0;j<cnt[tq];j++)
+  out.push({id:'eu'+(idx),shipId:'enemy',branch:BRANCH[(idx++)%4],tier:tq,alive:true,hurt:false});
+ return out;
+}
+/* 参考编制战力 P_ref(t)：同档「混编参考玩家」的面板战力（带 0.12 英雄加成 buff） */
+const _v98Pref={};
+function v98Pref(t){
+ t=clampNum(Math.round(t),0,CFG.FAME_TIER_MAX);
+ if(_v98Pref[t]!==undefined)return _v98Pref[t];
+ const r=v98Recipe(t),c=v98Crew(r,r.n);c.forEach(u=>{u.buff=r.buff;});
+ return _v98Pref[t]=combatPower(buildSide(c,r.n,r.shipF,r.morale,r.man),0,'A');
+}
+function v98Grow(t){return t<=27?1:Math.pow(CFG.V98_GROWTH,(t-27)/9);}
+function v98Top(t){return t<=CFG.V98_TOP_FROM?1:Math.pow(CFG.V98_TOP_DAMP,Math.min(1,(t-CFG.V98_TOP_FROM)/4));}
+function v98EAt(t){return v98Pref(t)*CFG.V98_FLAT*v98Grow(t)*v98Top(t);}
+function v98E(t){t=clampNum(t||0,0,CFG.FAME_TIER_MAX);const a=Math.floor(t),b=Math.ceil(t);if(a===b)return v98EAt(a);return v98EAt(a)+(v98EAt(b)-v98EAt(a))*(t-a);}
+/* 敌人统一入口：目标战力 + 参考档位 → 同编制敌（全队 buff 按比例缩放到恰好 target） */
+function v98Foe(target,profTier){
+ const t=clampNum(Math.round(profTier||0),0,CFG.FAME_TIER_MAX),r=v98Recipe(t);
+ const k=Math.max(.05,(target||1)/Math.max(1e-6,v98Pref(t)));
+ const bf=Math.max(-.9,(1+r.buff)*k-1);
+ const crew=v98Crew(r,r.n);crew.forEach(u=>{u.buff=bf;});
+ return buildSide(crew,r.n,r.shipF,r.morale,r.man);
+}
+function v98NavyPower(b){return 6*Math.pow(1.3,Math.max(0,(b||0))/25-1);}
+function v98TierOfPower(p){if(p<=v98E(0))return 0;if(p>=v98E(CFG.FAME_TIER_MAX))return CFG.FAME_TIER_MAX;let lo=0,hi=CFG.FAME_TIER_MAX;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(v98E(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+function v98FameOver(st){return Math.max(0,Math.floor(Math.max(0,((st||S).rep||0))/CFG.FAME_TIER_REP)-CFG.FAME_TIER_MAX);}
+function v98BountyOver(st){const b=Math.max(0,((st||S).bounty||0));return b>=CFG.V98_BOUNTY_TOP?1:0;}
+function v98SanctionChance(){const d=v98FameOver();return d>0?Math.min(CFG.V98_SANC_CHANCE_CAP,CFG.V98_SANC_CHANCE_BASE+CFG.V98_SANC_CHANCE_STEP*d):0;}
+/* 制裁舰 = 镜像己方当前出征舰队（船、船员阶位、英雄头目原样复制），只把全队 buff 按 0.90/1.05/1.12 缩放；
+   所以「弱档稳赢、平档看运气、强档大概率翻车」，再强的队伍也会被自己的镜像按档位压回来。 */
+function v98SanctionFoe(key){
+ const m=key==='weak'?CFG.V98_SANC_MULT_W:(key==='strong'?CFG.V98_SANC_MULT_S:CFG.V98_SANC_MULT_E);
+ const A=selfSide();
+ const crew=A.roster.map(u=>{const x={...u,shipId:'enemy'};x.buff=Math.max(-.9,(1+(u.buff||0))*m-1);return x;});
+ return buildSide(crew,A.eff,A.shipF,A.morale,A.maneuver);
+}
+function v98RepLossDefeat(tag){
+ const r=Math.max(0,S.rep||0);if(r<=0)return 0;
+ const l=Math.min(r,Math.max(CFG.V98_REP_LOSS_MIN,Math.round(r*CFG.V98_REP_LOSS)));
+ if(l>0){S.rep=r-l;log((tag||'战败')+'折名望 −'+l+'（'+r+'→'+S.rep+' · 现 '+repTier(S)+' 档）','b');}
+ return l;
+}
+/* V98 战败统一罚则（航程事件战 / 制裁舰 / 组队并战共用）：名望 −10%（至少 5）、被抢 15% 金（封顶 300）、被夺 25% 货。
+   被海军 / 猎人押走的场次传 noGold=true：只走赎金 / 坐牢，不重复抢金。 fight() 自带明细日志与货损，单独走同一组常量。 */
+function v98DefeatPenalty(noGold){
+ let gl=0,lost=0,out=null;
+ if(!noGold){gl=Math.min(CFG.V98_GOLD_SEIZE_CAP,Math.floor(Math.max(0,S.gold||0)*CFG.V98_GOLD_SEIZE));if(gl>0)S.gold-=gl;}
+ const sz=mbSeizeCargo(CFG.MB_CARGO_SEIZE);
+ if(sz&&sz.lost){lost=sz.lost;out=sz.out;}
+ const rep=v98RepLossDefeat();
+ if(gl>0)log('战败被抢 '+gl+' 金（15% · 封顶 300）','b');
+ if(lost)log('战败被夺货：'+plunderText({taken:out,gold:0})+'（共 '+lost+' 件）','b');
+ return {gold:gl,cargo:lost,out:out,rep:rep};
+}
 function threatOf(kind,st){
- const s=st||S,r=repTier(s),w=navyTier(s);
- const raw=kind==='海军巡逻'?Math.floor(r*.4)+w:r+Math.floor(w*.4);
- const mercy=((s.lossStreak||0)>=CFG.MERCY_LOSSES)?1:0;
- return clampNum(raw-mercy,0,CFG.THREAT_MAX);
+ const s=st||S,k=String(kind||'');
+ if(k==='海军巡逻'||k==='navy'||k==='navyCard'||k==='缉盗舰')return v98TierOfPower(v98NavyPower(s.bounty||0));
+ if(k==='抢掠舰')return CFG.FAME_TIER_MAX;
+ return clampNum(Math.floor(Math.max(0,s.rep||0)/CFG.FAME_TIER_REP),0,CFG.FAME_TIER_MAX);
 }
 function enemyTarget(t,navy){return Math.min(navy&&t>=CFG.THREAT_MAX-1?CFG.THREAT_EXTREME:CFG.THREAT_CAP,CFG.THREAT_BASE+CFG.THREAT_STEP*t);}
-/* v62 三档（方案 A，相对玩家）：档位强弱只由「玩家当前综合战力 P × 档位倍率」决定，声望/通缉档 T 只推概率。
-   同一 NPC 每次遭遇按 T 抽 弱 / 平 / 强；连败 ≥2 次或可战 ≤3 人不出强档（保底不死局）。 */
+/* V98 三档（绝对档）：敌兵改为混编参考队，横幅强度 = E(T) × 档系数（0.935 / 1.00 / 1.05）与玩家战力脱钩；
+   声望/通缉档 T（0–36）只决定 E(T) 大小，每趟按固定权重抽 弱 / 平 / 强；连败 ≥2 次或可战 ≤3 人不出强档（保底不死局）。 */
 const TIER_LABEL={weak:'斥候小队',even:'本队',strong:'倾巢主力'};
 const TIER_LABEL_NAVY={weak:'巡逻艇',even:'巡逻舰',strong:'旗舰'};
 /* v65 缉盗舰专属旗号：巡缉艇 / 缉盗舰 / 提督旗舰（海军巡逻 NPC 仍用巡逻艇/巡逻舰/旗舰） */
@@ -1285,34 +1411,41 @@ const TIER_LABEL_NAVYCARD={weak:'巡缉艇',even:'缉盗舰',strong:'提督旗�
 function tierStrongMult(T){return Math.min(CFG.TIER_STRONG_CAP,CFG.TIER_STRONG+Math.max(0,(T||0)-CFG.TIER_STRONG_FREE_T)*CFG.TIER_STRONG_PER_T);}
 function tierLabel(key,kind){const k=String(kind||'');
  return (k==='navyCard'?TIER_LABEL_NAVYCARD:(k==='海军巡逻'||k==='navy'?TIER_LABEL_NAVY:TIER_LABEL))[key]||'';}
-function tierRel(key,mult){
- return key==='weak'?('看着比你弱（约 '+(mult||1).toFixed(2)+'× 你的战力）'):
-  (key==='strong'?('看着比你强（约 '+(mult||1).toFixed(2)+'× 你的战力）'):
-   ('看着与你相当（约 '+(mult||1).toFixed(2)+'× 你的战力）'));
+/* V98：三档改为绝对档基准（同档混编参考队 ×0.935/1.00/1.05），文案同时写同档倍率与当前实际战力比 */
+function tierRel(key,mult,T,foe){
+ const m=mult||1,pct=+(m*100).toFixed(1),
+  grade=key==='weak'?'弱档':(key==='strong'?'强档':'平档');
+ let s='同档 T'+Math.round(T||0)+' 基准的 '+pct+'%（'+grade+'）';
+ if(foe){
+  const pa=Math.max(1,combatPower(selfSide(),0,'A')),pb=Math.max(1,combatPower(foe,0,'B')),r=pb/pa;
+  s+=' · 实际约 '+r.toFixed(2)+'× 你的战力（'+(r<=.95?'你占优':(r>=1.05?'你处劣势':'势均力敌'))+'）';
+ }
+ return s;
 }
-/* v79：缉盗舰按通缉绝对派兵、不镜像玩家（v65 设计），所以三档「× 你的战力」不能直接套档位倍率，
-   必须写当前真实战力比（战力页与实战同一 combatPower），避免 1.00× 实际 2.5× 的假旗号。 */
+/* V98：缉盗舰按悬赏绝对线派兵；悬赏 ≥570 改为「制裁缉盗舰」= 镜像你队编制（buff 按档系数 0.90/1.05/1.12 缩放），
+   卡面直接写当前真实战力比（与实战同一 combatPower），避免倍率 ≠ 实际比的假旗号。 */
 function navyCardRel(ev,ti){
- const pa=Math.max(1,combatPower(selfSide(),0,'A')),pb=combatPower(navyCardFoe(ev),0,'B'),r=pb/pa;
- return '实际约 '+r.toFixed(2)+'× 你的战力（'+(r<=.95?'你占优':(r>=1.05?'你处劣势':'势均力敌'))+'）';
+ const pa=Math.max(1,combatPower(selfSide(),0,'A')),pb=combatPower(navyCardFoe(ev),0,'B'),r=pb/pa,
+  sc=(S.bounty||0)>=CFG.V98_BOUNTY_TOP;
+ return (sc?'制裁缉盗舰（镜像你队编制）· ':'')+'实际约 '+r.toFixed(2)+'× 你的战力（'+(r<=.95?'你占优':(r>=1.05?'你处劣势':'势均力敌'))+'）';
 }
 function foeTier(kind,T,rng){
- const t=clampNum(T||0,0,CFG.THREAT_MAX),k=String(kind||'');
- let w=CFG.TIER_W_SHARE-CFG.TIER_W_DROP*t,s=CFG.TIER_S_SHARE+CFG.TIER_S_RISE*t;
- if(k==='劫掠'||k==='pirate'||k==='raider'){w-=6;s+=6;}
+ const k=String(kind||'');
+ /* V98：三档不再随档位浮动概率，按身份给固定权重（平档吃余量） */
+ let w=CFG.V98_BAND_W,s=CFG.V98_BAND_S;
+ if(k==='劫掠'||k==='pirate'||k==='raider'||k==='抢掠舰'){w-=6;s+=6;}
  else if(k==='商队'||k==='merchant'||k==='trader'||k==='smuggler'){w+=8;s-=6;}
- else if(k==='navyCard'){w=CFG.NAVY_CARD_W_BASE-CFG.NAVY_CARD_W_DROP*t;s=CFG.NAVY_CARD_S_BASE+CFG.NAVY_CARD_S_RISE*t;}/* v65 C：缉盗舰专用三档概率 */
+ else if(k==='navyCard'||k==='缉盗舰'){w-=10;s+=5;}
  else if(k==='海军巡逻'||k==='navy'){w-=6;s+=6;}
- if(k==='navyCard'){w=clampNum(w,CFG.NAVY_CARD_W_MIN,60);s=clampNum(s,CFG.NAVY_CARD_S_MIN,CFG.NAVY_CARD_S_MAX);}
- else{w=clampNum(w,10,60);s=clampNum(s,10,50);}
  const fit=S&&S.crew?fitCount(S.crew):99;
  const mercy=((S&&S.lossStreak||0)>=CFG.MERCY_LOSSES)||fit<=CFG.TIER_MERCY_CREW;
  const r=(rng||Math.random)()*100;
  const key=mercy?(r<w?'weak':'even'):(r<w?'weak':(r<100-s?'even':'strong'));
- const mult=key==='weak'?CFG.TIER_WEAK:(key==='even'?CFG.TIER_EVEN:tierStrongMult(t));
+ const mult=key==='weak'?CFG.TIER_WEAK:(key==='even'?CFG.TIER_EVEN:CFG.TIER_STRONG);
  return {key:key,label:tierLabel(key,k),mult:mult,weak:w,strong:s,mercy:mercy};
 }
-/* v62 敌方生成统一入口：
+/* V98：遭遇生成改走 v98Foe（同档混编参考队 E(T) × 档系数 0.935 / 1.00 / 1.05），opt.legacy 之外不再锚定玩家战力。
+   v62 敌方生成统一入口（仅 opt.legacy 沿用）：
    - anchor>0（遭遇锚定，方案 A）：以玩家为基准抽三档 —— 平档同人数 / 同阶位 / 同船系数（势均力敌），
      弱 / 强档按档位倍率缩放人数（n = 玩家可战人数 × 倍率）；阶位沿用玩家平均阶位。
      航线 NPC 可用 opt.shipF / morale / man 给身份基准：船系数低于玩家时先用阶位补，阶位封顶仍不足再补人数。
@@ -1320,6 +1453,9 @@ function foeTier(kind,T,rng){
    opt: {shipF, morale, man, avgT, cap, maxTier, noLegend} */
 function makeEnemy(seed,rng,strength,T,pa,mult,opt){
  opt=opt||{};
+ /* V98 原型：锚定遭遇改用绝对档表（E(档)×倍率，质量取档位模板），不再按玩家战力锚定；
+    opt.legacy 仅供港口驻守清剿沿用旧镜像路径 */
+ if(!opt.legacy)return v98Foe(v98E(T||0)*Math.max(.1,mult||CFG.TIER_EVEN),T||0);
  const navy=!!strength,t=clampNum(T||0,0,CFG.THREAT_MAX);
  const maxTier=opt.maxTier||(navy&&t>=CFG.THREAT_MAX-1?HERO_TIER:NORM_MAX);
  /* v87 修正：锚定按「不含士气」的战力算——否则士气越高生成敌人也越强，高士气反亏；士气只在我方结算里生效 */
@@ -1358,7 +1494,7 @@ function makeEnemy(seed,rng,strength,T,pa,mult,opt){
  }
  if(navy&&t>=CFG.THREAT_MAX-1&&crew.length&&!opt.noLegend){crew[0].tier=HERO_TIER;crew[0].hero=true;crew[0].name='传奇舰长';}
  /* v63 引擎校准：锚定后把整体战力贴到 pa×档位倍率（均匀阶位、保留传奇舰长），
-    让牌面「约 0.70× / 1.00× / 1.35× 你的战力」与实战强度一致，不受海况/兵种/取整偏差影响。 */
+    让牌面与实战强度一致，不受海况/兵种/取整偏差影响（v62 旧口径，V98 仅 opt.legacy 沿用）。 */
  if(anchor>0){
   const tgt=anchor*Math.max(.1,mult||CFG.TIER_EVEN),mt=Math.min(maxTier,NORM_MAX),rest=crew.filter(u=>!u.hero);
   const pw=()=>combatPower({roster:crew,eff:n,shipF:shipF,morale:morale,maneuver:man},0,'B');
@@ -1590,7 +1726,8 @@ function navyRisk(n){return Math.min(.85,navyIntercept(n)*(1+CFG.WANTED_NAVY*(S?
 function decayDaily(){
  const r0=S.rep,b0=S.bounty;
  const d=1-heroBuffs().daily;
- S.rep=Math.max(0,S.rep-Math.round(CFG.REP_DECAY*d));
+ const _rt=Math.min(CFG.FAME_TIER_MAX,Math.floor(Math.max(0,S.rep||0)/CFG.FAME_TIER_REP));   /* V98：日衰 = 4 + 当前档位 */
+ S.rep=Math.max(0,S.rep-Math.round((CFG.REP_DECAY+_rt)*d));
  S.bounty=Math.max(0,S.bounty-Math.round(CFG.WANTED_DECAY*d));
  if(r0!==S.rep||b0!==S.bounty)log('新的一日：声望 −'+(r0-S.rep)+' / 通缉 −'+(b0-S.bounty));
 }
@@ -1695,7 +1832,7 @@ function raidFoe(g){
  const sup=g&&g.suppress;if(!sup)return null;
  const idx=sup.idx||0,seed=seedFor('garrfoe|'+g.port+'|'+(g.gid||0)+'|'+idx);
  const T=clampNum(sup.T||0,0,CFG.THREAT_MAX),mult=sup.mult||CFG.GARRISON_RAID_BASE_MULT;
- const foe=makeEnemy(seed,PRNG(seed),true,T,combatPower(selfSide(),0,'A'),mult);
+ const foe=makeEnemy(seed,PRNG(seed),true,T,combatPower(selfSide(),0,'A'),mult,{legacy:true});
  foe.espeed=6.0;   /* 海军清剿队航速 6.0：弃守逃跑按海战同款船速差算 */
  return {foe:foe,T:T,mult:mult,seed:seed,idx:idx};
 }
@@ -1830,7 +1967,7 @@ function scheduleAutoJail(){
  _autoJailTimer=setTimeout(function(){
   _autoJailTimer=null;
   if(!S||S.jail||S.garrison)return;
-  imprison();
+  imprison(1,{noRep:true});
  },0);
 }
 function garrisonAutoFight(g){
@@ -2071,7 +2208,7 @@ function garrisonFight(){
   log('海军清剿 '+g.port+'：驻守队战败，港口被清剿，押回黑帆地牢','b');
   S.garrison=null;stopGarrisonTimer();
   S.stats.suppressLoss=(S.stats.suppressLoss||0)+1;
-  save();imprison();return;
+  save();imprison(1,{noRep:true});return;
  }
  S.stats.wins++;
  const rg=winRep(rep,T,rep.kind==='大胜'?CFG.REP_WIN_BIG:CFG.REP_WIN_SMALL);S.rep+=rg;
@@ -3365,7 +3502,8 @@ function eventCard(ev){
   c.opts=[O('并肩航行','0'),O('交换行情','1'),O('抢先超车','2'),O(raid?'⚔ 迎击劫掠队':'⚔ 打劫这艘船','3')];
  }else if(ev.type==='npc'){
   const p=(S.voyage.npcs||[])[ev.npc||0]||{name:'海上的船',tag:'NPC',kind:'trader'};
-  const ti=npcTier(ev,p),tline='看旗号：'+ti.label+' · '+tierRel(ti.key,ti.mult)+'。';
+  const ti=npcTier(ev,p),Tn=threatOf(p.kind==='navy'?'海军巡逻':'敌船'),foeN=npcFoe(ev,p),
+   tline='看旗号：'+ti.label+' · '+tierRel(ti.key,ti.mult,Tn,foeN)+'。';
   if(p.kind==='navy'){
    const band=navyBand(S.bounty),cost=navyPayCost();
    c.title='航线 NPC · '+p.name+'（'+p.tag+' · '+ti.label+'）';
@@ -3378,7 +3516,7 @@ function eventCard(ev){
    c.title='航线 NPC · '+p.name+'（'+p.tag+' · '+ti.label+'）';
    c.desc='这条海段常跑的 '+p.tag+'，不是玩家：'+p.name+'。'+
     (pirate
-     ?(ti.key==='weak'&&!aggro?'这伙人看旗号比你弱，没敢主动招惹强敌；黑吃黑的海面上，先动手的由你说了算。'
+     ?(ti.key==='weak'&&!aggro?'这伙人抽到弱档，旗号不如你，没敢主动招惹强敌；黑吃黑的海面上，先动手的由你说了算。'
        :(aggro?'桅顶挑着黑旗，甲板上刀已出鞘——看架势根本不想好好说话；你就打个招呼或想绕开，他们也可能先手扑上来。'
               :'这伙人今天看着还算克制，可黑吃黑的海面上，谁也不敢把话说死。'))
      :(trade?'船舷边摆着货样，像是做买卖的。':(p.kind==='pilot'?'船头挂着引航灯，像是熟悉水道的引航船。':'看着不像善茬，也可能只是路过。')))+
@@ -3394,8 +3532,9 @@ function eventCard(ev){
    c.desc='码头告示栏贴满赏金令：'+nm+' 带着赏金船缀上了你，船头刻着「缉盗领赏」。看旗号：悬赏猎人（约 '+hunterCrew(T)+' 人）· 你落单出海，正是他们下手的时机。';
    c.opts=[O('⚔ 迎击','0'),O('缴买路钱 · '+cost+' 金','1',S.gold<cost),O('🏃 逃跑','2')];
   }else{
-   c.title='⚠ 海军缉盗舰 · '+ti.label+' · 通缉 '+S.bounty+'（≥'+CFG.WANTED_NAVY_GUILD+'）';
-   c.desc='缉盗舰挂着总督旗横插过来，弩箭上了弦，炮门也推开了。看旗号：'+ti.label+'（约 '+navyCardCrew(ti)+' 人）· '+navyCardRel(ev,ti)+'。';
+   const scN=(S.bounty||0)>=CFG.V98_BOUNTY_TOP;
+   c.title='⚠ '+(scN?'制裁缉盗舰':'海军缉盗舰')+' · '+ti.label+' · 通缉 '+S.bounty+'（≥'+CFG.WANTED_NAVY_GUILD+'）';
+   c.desc='缉盗舰挂着总督旗横插过来，弩箭上了弦，炮门也推开了。'+(scN?'悬赏已过 '+CFG.V98_BOUNTY_TOP+'：总督府照你整队编制发了通缉令，来船就是你舰队的镜像。':'')+'看旗号：'+ti.label+(scN?'（镜像你队编制）':'（约 '+navyCardCrew(ti)+' 人）')+' · '+navyCardRel(ev,ti)+'。';
    c.opts=[O('⚔ 迎击','0'),O('投降','1'),O('逃跑','2')];
   }
  }else if(ev.type==='flotsam'){
@@ -3482,7 +3621,7 @@ function renderBattle(){
  const pill=$('batPill');
  if(pill){
   if(e&&!S.lastReport){pill.className='pill teal on';
-   pill.innerHTML='☠ '+esc(e.kind)+'　敌方 '+(e.enemy?fitCount(e.enemy.roster):'—')+' 人　威胁 T'+((e.T||0));}
+   pill.innerHTML='☠ '+esc(e.kind)+'　敌方 '+(e.enemy?fitCount(e.enemy.roster):'—')+' 人　'+(e.sanction?'制裁舰 · 名望超 '+CFG.FAME_TIER_MAX+' 档':'威胁 T'+((e.T||0)));}
   else pill.className='pill';
  }
  let h='<div class="fl">';
@@ -3493,9 +3632,9 @@ function renderBattle(){
   const p=retreatChance(pa,pb,heroBuffs().retreat,teamSpeed()-foeSpeed(e)),pct=Math.round(p*100),R=pa/Math.max(1,pb);
   const T=e.T||0,risk=R>=1.25?'优势':(R>=.9?'势均':(R>=.6?'劣势':'绝境'));
   const tl=e.tierLabel||tierLabel(e.tier,e.kind),tM=e.tierMult||1;
-  h+='<div class="v5tag">⚔ 遭遇'+(tl?' · 看旗号 <b class="'+(e.tier==='strong'?'bad':(e.tier==='weak'?'ok':'warn'))+'">'+tl+'</b> '+tierRel(e.tier||'even',tM):'')+
+  h+='<div class="v5tag">⚔ 遭遇'+(e.sanction?' · <b class="bad">制裁舰（镜像你队）</b>':'')+(tl?' · 看旗号 <b class="'+(e.tier==='strong'?'bad':(e.tier==='weak'?'ok':'warn'))+'">'+tl+'</b> '+(e.sanction?'镜像你队 ×'+(+tM).toFixed(2):tierRel(e.tier||'even',tM,T,e.enemy)):'')+
     '　·　'+(e.pinned?'已被咬住':'逃跑成功率 '+pct+'%')+'</div>';
-  h+='<div class="v5h3">'+esc(e.kind)+' <small>威胁 T'+T+' · 战力比 '+R.toFixed(2)+'（'+risk+'）</small></div>';
+  h+='<div class="v5h3">'+esc(e.kind)+' <small>'+(e.sanction?'制裁 · 名望超 '+CFG.FAME_TIER_MAX+' 档':'威胁 T'+T)+' · 战力比 '+R.toFixed(2)+'（'+risk+'）</small></div>';
   const aw=Math.max(1,pa+pb);
   h+='<div class="v5power">'+
     '<div class="side"><div class="lb">我方 <b>'+shipsN+' 船</b> · '+(shipsN>=2?'并队战力':'战力')+' <b>'+pa+'</b></div><div class="bar"><i style="width:'+(pa/aw*100).toFixed(0)+'%"></i></div></div>'+
@@ -3513,7 +3652,8 @@ function renderBattle(){
    if(e.pinned)h+='<div class="v5hint bad">撤离没赌中，已被咬住：士气 −'+CFG.RETREAT_FAIL_MORALE+'，敌方气势 +'+CFG.PIN_MORALE+'，只能开战</div>';
    else h+='<div class="v5hint" style="color:#cfe6e1">'+(R<1?'当前'+risk+'，建议先规避；':'可放心接战；')+
      (e.enemy.maneuver>selfSide().maneuver*1.35?'敌方机动占优，可能在你开战前抢先脱离；':'')+
-     '三档遭遇：弱 '+CFG.TIER_WEAK.toFixed(2)+'× / 平 1.00× / 强最多 '+tierStrongMult(T).toFixed(2)+'× 你的战力</div>';
+     (e.sanction?('三档制裁：镜像你队整编 ×'+CFG.V98_SANC_MULT_W.toFixed(2)+' / ×'+CFG.V98_SANC_MULT_E.toFixed(2)+' / ×'+CFG.V98_SANC_MULT_S.toFixed(2)+'（弱档稳赢、平档看运气、强档大概率翻车）')
+       :('三档遭遇：同档混编参考队 ×'+(+CFG.TIER_WEAK).toFixed(3)+' / ×1.00 / ×'+(+CFG.TIER_STRONG)+'（平档约五五开；敌兵混编：炮击 / 瞭望 / 登船 / 帆缆）'))+'</div>';
   }
   h+='<div class="fb evb v5opts">';
   if(navy){
@@ -3537,10 +3677,15 @@ function renderBattle(){
   const r=S.lastReport;
   h+='<div class="v5tag">⚓ 战报<em class="tag '+(r.kind==='战败'?'bad':(r.kind==='敌方撤离'?'warn':'ok'))+'">'+r.kind+'</em></div>';
   for(const x of r.summary)h+='<div class="v5d">'+x+'</div>';
+  if(r.kind==='战败'&&r.pen){
+   const pn=r.pen;
+   if(pn.gold>0)h+='<div class="v5d bad">战败被抢 '+pn.gold+' 金（15% · 封顶 300）</div>';
+   if(pn.rep>0)h+='<div class="v5d bad">名望 −'+pn.rep+'（'+pn.repBefore+'→'+pn.repAfter+' · 现 '+pn.repTier+' 档）</div>';
+  }
   h+='<div class="v5hint">'+(r.kind==='敌方撤离'?'未接战 · 无战利品、无伤亡、无通缉；继续航程':'战利品 '+r.loot+' 金 · 通缉 +'+r.bounty)+'</div>';
   if(r.plunder&&(r.plunder.total||r.plunder.gold))h+='<div class="v5hint">缴获敌货：'+plunderText(r.plunder)+(r.plunder.gold?'（装不下按卖价 60% 折现）':'')+'</div>';
   if(r.seize&&r.seize.lost)h+='<div class="v5hint bad">战败被夺货：'+plunderText({taken:r.seize.out,gold:0})+'</div>';
-  if(r.kind==='战败')h+='<div class="v5hint bad">寡不敌众：船员重伤、可战人数下降，耐久 −15，漂流回出发港。回港歇脚一次治好全部重伤 → 船坞换大船 → 组队大厅结伴出海，可再起势。</div>';
+  if(r.kind==='战败')h+='<div class="v5hint bad">寡不敌众：船员重伤、可战人数下降，耐久 −'+CFG.LOSE_DUR+'，漂流回出发港；普通战败另扣：被抢 15% 金币（封顶 300）、被夺 25% 货、名望 −10%（至少 5）；被海军 / 猎人押走只走刑期与赎金、不重复抢金。回港歇脚一次治好全部重伤 → 船坞换大船 → 组队大厅结伴出海，可再起势。</div>';
  }
  h+='</div>';
  setSlot('art',e&&S.lastReport?'<div class="artcap">战报 · '+S.lastReport.kind+'</div>':'');
@@ -3628,7 +3773,7 @@ function renderLobby(){
    ' 金）；同地点点「申请」会开确认窗，同意后才入队；「交谈」只能和同一港口的好友打招呼或打劫（异地 / 航行 / 坐牢不可交谈；船长按等级单挑，赢家抢一笔小钱、输家船长重伤——与海战重伤同一状态，可自然恢复或酒馆歇脚，同阶两败俱伤）；队伍最多 '+CFG.ALLY_MAX+' 名队友（'+(CFG.ALLY_MAX+1)+
    ' 人同行）。队长可解散队伍，队员可退出队伍。</div>';
  h+=CLOUD_MODE
-  ? '<div class="fn">联机海域：同港真人可打招呼 / 赠礼 / 打劫 / 捞人；海上同航线真人可黑吃黑（同一目标每日一次）。<br>'+btn('海 域 风 云 榜','rank',undefined,false,'','ibtn')+' <em>声望榜 · 悬赏榜 · 全服在线 '+cloudWorld.online+' 人</em></div>'
+  ? '<div class="fn">联机海域：同港真人可打招呼 / 赠礼 / 打劫 / 捞人；海上同航线真人可黑吃黑（同一目标每日一次）。<br>'+btn('海 域 风 云 榜','rank',undefined,false,'','ibtn')+' <em>声望榜 · 通缉榜（悬赏 ≥80）· 全服在线 '+cloudWorld.online+' 人</em></div>'
     +'<div class="fn">驻守：港内 NPC 过路船每 5 分钟照常来交费（保底）；真人船长到你的驻守港，会另缴一笔过路费（意外之财）。你到真人驻守的港口也要缴费 / 武力夺港 / 绕港三选一。</div>'
     +'<div class="fn">联机组队：同港真人点「申请」→ 对方点「同意入队」→ 各自点「准备」→ 队长选点出发。出航后航程事件、遭遇战、进港关隘全部由队长一人决策，队员只读观战；到港后队长结算入账，队员准备自动重置。</div>'
   : '<div class="fn">上线前到「岛上诸事」清除演示名册：好友列表、捞人、赠送、组队、海上相遇将只认真实玩家。</div>'
@@ -3730,6 +3875,19 @@ function renderTavern(){
   h+='<button class="mbtn" data-act="drawer" data-v="'+c[0]+'"><span class="ic">'+c[1]+
      '</span><span class="tx"><span class="t1">'+c[2]+'</span><span class="t2">'+c[3]+
      '</span></span><span class="ar">›</span></button>';
+ }
+ /* V98：酒馆挂通缉榜 —— 悬赏 ≥80 的真人（名字 / 悬赏 / 位置 / 在线），点一行看详情 */
+ {
+  const wsrc=(cloudWorld.bounty||[]).filter(function(p){return p&&p.name&&p.name!==cloudName&&(p.bounty||0)>=CFG.V98_JAIL_BOUNTY_MIN;})
+   .sort(function(x,y){return (y.bounty||0)-(x.bounty||0);}).slice(0,CFG.V98_WANTED_BOARD_CAP);
+  h+='<div class="wboard"><div class="wbh"><b>☠ 通缉榜</b><em>悬赏 ≥'+CFG.V98_JAIL_BOUNTY_MIN+' · '+(wsrc.length?'共 '+wsrc.length+' 人':'暂无')+'</em>'+
+   '<span class="wmore" data-act="rank">全部 ›</span></div>';
+  if(!wsrc.length)h+='<div class="wrow" style="cursor:default;justify-content:center"><span class="wl">海面太平，暂无重赏通缉犯</span></div>';
+  wsrc.forEach(function(p,i){
+   const where=p.state==='port'?(p.garrison?'驻守 '+p.garrison:(p.port||'港口')):(p.state==='jail'?'牢里':'海上');
+   h+='<button class="wrow" data-act="wantedView" data-v="'+esc(p.name)+'"><b>#'+(i+1)+' '+esc(p.name)+'</b><span class="wl">'+esc(where)+' · '+(p.online?'在线':'离线')+'</span><span class="wb">悬赏 '+p.bounty+'</span></button>';
+  });
+  h+='</div>';
  }
  h+='</div>';
  setSlot('big',h);
@@ -4218,12 +4376,12 @@ function renderJail(){
  h+='<div class="v5tag">⛓ 因海盗罪收押 · 入狱时通缉 '+(j.wanted===undefined?S.bounty:j.wanted)+'</div>';
  h+='<div class="jh3">刑期 <b>'+rem+'</b> <small>秒</small></div>';
  h+='<div class="jline"><span>💰 自赎 '+R+' 金</span><span>⛓ 好友捞 '+F+' 金</span><span>⛏ 挖隧道 −'+CFG.TUNNEL_SEC+' 秒/次</span></div>';
- h+='<div class="jd">服刑 / 付钱 / 等时间等价；服刑、洗白消掉部分通缉。</div>';
+ h+='<div class="jd">服刑 / 付钱 / 等时间等价；入狱洗白 20%–25%（封 25–80），并折名望 10%。</div>';
  h+=row('原判 / 入狱时通缉',sen+' 秒 / '+(j.wanted===undefined?S.bounty:j.wanted)+' '+wantedLevel(j.wanted===undefined?S.bounty:j.wanted));
  h+=row('刑期公式',CFG.JAIL_BASE+' + '+CFG.JAIL_BOUNTY+' × 通缉，封顶 '+CFG.JAIL_CAP+' 秒 <em>刑期整体 ×3</em>');
  h+=row('自赎',R+' 金（金币销毁）');
- h+='<div class="fn">刑期随通缉上升，服刑洗掉通缉 '+
-   (j.clear!==undefined?j.clear:(j.surrender?surrenderClear():wantedClear(j.wanted===undefined?S.bounty:j.wanted)))+' 点；付钱、服刑、等时间等价。</div>';
+ {const cl=j.clear!==undefined?j.clear:(j.surrender?surrenderClear():wantedClear(j.wanted===undefined?S.bounty:j.wanted)),w0=j.wanted===undefined?S.bounty:j.wanted;
+  h+='<div class="fn">刑期随通缉上升，服刑洗白 −'+cl+' 点（'+w0+'→'+Math.max(0,w0-cl)+'）；坐牢再折名望 10%。</div>';}
  h+='</div>';
  setSlot('art','');setSlot('big',h);
  setSlot('btn0',btn('💰 自赎 '+R+' 金','ransom','self'));
@@ -4405,14 +4563,12 @@ function makeVoyageEvents(seed,n,gap,mates,npcs,navy){
 function hasSailor(){return (S.crew||[]).some(u=>u.alive&&!u.hurt&&!u.captain&&!u.hero);}
 function pickSailor(){const a=(S.crew||[]).filter(u=>u.alive&&!u.hurt&&!u.captain&&!u.hero);
  if(!a.length)return null;return a.reduce((x,y)=>(y.tier||1)<(x.tier||1)?y:x,a[0]);}
-/* v62 航线 NPC 三档：同一 NPC 每趟按玩家战力抽 弱 / 平 / 强（声望推概率、身份微调），
-   编制交给 makeEnemy 锚定档位目标战力；船系数 / 士气 / 机动沿用 NPC 身份基准。
-   档位由 ev.seed 决定（同一张卡渲染与结算同档），并写回 ev.ti 供卡面明示。 */
+/* V98 航线 NPC 三档：绝对档 E(T) × 0.935 / 1.00 / 1.05，按身份固定权重抽 弱 / 平 / 强（连败 ≥2 或可战 ≤3 人不出强档）；
+   敌兵交给 v98Foe 混编参考队（同档 E(T)）；档位由 ev.seed 决定（同一张卡渲染与结算同档），并写回 ev.ti 供卡面明示。 */
 function npcTier(ev,p){
  if(ev.ti)return ev.ti;
  const T0=threatOf('敌船'),
-  /* v71：劫掠小队长期在海上混，声望越高遇到的同行越精锐（每 120 声望 +1 威胁档，封顶） */
-  T=isNpcPirate(p)?clampNum(T0+Math.floor(Math.max(0,S.rep||0)/CFG.NPC_PIRATE_REP_STEP),0,CFG.THREAT_MAX):T0,
+  T=clampNum(T0,0,CFG.FAME_TIER_MAX),   /* V98：海盗/商队只看名望档，不再额外叠加声望档 */
   kind=(p&&(p.kind==='navy'?'海军巡逻':(p.kind||'npc'))),
   ti=foeTier(kind,T,PRNG(seedFor('npctier|'+ev.seed+'|'+(S.salt||0))));
  ev.ti=ti;return ti;
@@ -4435,18 +4591,28 @@ function npcFoe(ev,p){
   p.kind==='navy',T,pa,ti.mult,opt);
 }
 /* 轻量版「坐镇指挥」：复用 resolveBattle 的逐 tick 兵力/士气计算，只在事件卡内结算 */
-function skirmish(ev,n,shipF,foeOverride){
+function v98SkirmishFoe(ev){
+ const T=threatOf('敌船'),kind=ev.type==='merchant'?'商队':'劫掠';
+ const ti=foeTier(kind,T,PRNG(seedFor('evfoe|'+ev.seed+'|'+(S.salt||0))));
+ ev.ti=ti;
+ return v98Foe(v98E(T)*ti.mult,T);
+}
+function skirmish(ev,n,shipF,foeOverride,opts){
+ opts=opts||{};
  /* v67：海上冲突也走全队合并（与 fight/selfSide 同一套舰队与指挥衰减）；
     单船时 selfSide() 与旧写法等价，组队时队友的船真正参战、伤亡也回写各自船上。 */
  const ships=fleetShips();
- const foe=foeOverride||buildSide(makeCrew(n,'ev'+ev.i),n,shipF,50,3);
+ const foe=foeOverride||v98SkirmishFoe(ev);
  const rep=ships.length>=2
   ?aggregateFleet(ships,foe,0,seedFor('sim|'+ev.seed))
   :resolveBattle(selfSide(),foe,0,seedFor('sim|'+ev.seed));
  if(!noBattle(rep))S.stats.battles++;syncCrew(rep);
  if(rep.kind!=='战败'&&!noBattle(rep))awardXp(CFG.XP_SKIRMISH,'海上冲突');
  if(rep.kind==='战败'){S.ship.dur=Math.max(10,S.ship.dur-8);
-  S.morale=Math.max(20,S.morale-6);log('海上冲突战败，耐久 −8、士气 −6','b');}
+  S.morale=Math.max(20,S.morale-6);
+  const pen=typeof v98DefeatPenalty==='function'?v98DefeatPenalty(!!opts.noGold):null;
+  rep.pen=pen;
+  log('海上冲突战败：耐久 −8、士气 −6'+(pen?(' · 名望 −'+pen.rep+(pen.gold?' / 被抢 '+pen.gold+' 金':'')+(pen.cargo?' / 被夺货 '+pen.cargo+' 件':'')):''),'b');}
  else if(noBattle(rep)){log('海上冲突：对方抢先脱离，未接战','g');}
  else{S.stats.wins++;const g=winRep(rep,0,CFG.REP_SKIRMISH);S.rep+=g;
   log('海上冲突 '+rep.kind+' · '+rep.ticks+' 回合 · 声望 +'+g,'g');}
@@ -4557,7 +4723,7 @@ function vevent(v,auto){
      msg='向 '+p.name+' 投降：缴 '+r2.fine+' 金 / 没收 '+r2.lost+' 份货，被押回出发港';
      ev.done=true;log('航程事件：'+ev.type+' → '+msg,'b');imprison(CFG.SURRENDER_DISCOUNT);return;}
    }else if(k===1){msg='避开 '+p.name+'，各自赶路';}
-   else{const ti=npcTier(ev,p),rep=skirmish(ev,0,0,npcFoe(ev,p));
+   else{const ti=npcTier(ev,p),rep=skirmish(ev,0,0,npcFoe(ev,p),{noGold:true});
     if(rep.kind==='战败')msg='没打过 '+p.name+'（'+ti.label+'）：耐久 −8 / 士气 −6';
     else if(noBattle(rep))msg=p.name+'（'+ti.label+'）抢先脱离，没接上舷';
     else{const g=Math.round((30+Math.round(r()*50))*ti.mult),lv=evLoot(g);S.gold+=lv.self;msg='打赢 '+p.name+'（'+ti.label+'）：+'+g+' 金（声望已由海上冲突结算）'+lv.txt;}}
@@ -4601,14 +4767,14 @@ function vevent(v,auto){
     if(pc>0&&r()<pc)msg='全速撤离成功，甩开了'+hn+'（无伤亡、无缴获）';
     else{
      S.morale=Math.max(20,S.morale-CFG.RETREAT_FAIL_MORALE);
-     const rep=skirmish(ev,0,0,foe);
+     const rep=skirmish(ev,0,0,foe,{noGold:true});
      if(rep.kind==='战败'){msg='逃跑没赌中（士气 −'+CFG.RETREAT_FAIL_MORALE+'），没打过'+hn+'，被押去官府领赏';ev.done=true;
       log('航程事件：navy → 悬赏猎人战败被押','b');imprison();return;}
      const g=CFG.HUNTER_GOLD_BASE+CFG.HUNTER_GOLD_T*T,lv=evLoot(g);S.gold+=lv.self;S.rep+=CFG.HUNTER_REP;S.bounty+=CFG.HUNTER_WANTED;
      msg='逃跑没赌中，回头打赢'+hn+'：夺回赏金袋 '+g+' 金 / 声望 +'+CFG.HUNTER_REP+' / 通缉 +'+CFG.HUNTER_WANTED+lv.txt;
     }
    }else{
-    const rep=skirmish(ev,0,0,hunterFoe(ev));
+    const rep=skirmish(ev,0,0,hunterFoe(ev),{noGold:true});
     if(rep.kind==='战败'){msg='没打过'+hn+'，被押去官府领赏';ev.done=true;
      log('航程事件：navy → 悬赏猎人战败被押','b');imprison();return;}
     else if(noBattle(rep))msg=hn+'抢先脱离，没接上舷';
@@ -4616,7 +4782,7 @@ function vevent(v,auto){
      msg='打赢'+hn+'：夺回赏金袋 '+g+' 金 / 声望 +'+CFG.HUNTER_REP+' / 通缉 +'+CFG.HUNTER_WANTED+lv.txt;}
    }
   }else if(k===0){
-   const rep=skirmish(ev,0,0,navyCardFoe(ev)),cname='缉盗舰（'+ti.label+'）';
+   const rep=skirmish(ev,0,0,navyCardFoe(ev),{noGold:true}),cname='缉盗舰（'+ti.label+'）';
    const bw=ti.key==='strong'?CFG.NAVY_CARD_WANTED_STRONG:(ti.key==='even'?CFG.NAVY_CARD_WANTED_EVEN:CFG.NAVY_CARD_WANTED_WEAK);
    if(rep.kind==='战败'){msg='没打过'+cname+'，被押回出发港';ev.done=true;
     log('航程事件：navy → 战败被押','b');imprison();return;}
@@ -4804,6 +4970,8 @@ function arrive(rng,wx){
  save();
  /* v55 通缉阶梯：≥80 拦截 ×2 / ≥120 ×3（≥150 另有中段保底缉盗舰卡） */
  const navyBoost=S.bounty>=120?3:(S.bounty>=80?2:1);
+ const sc=typeof v98SanctionChance==='function'?v98SanctionChance():0;
+ if(sc>0&&rng()<sc)return encounter('劫掠',rng,'sanction');
  if(rng()<Math.min(.95,navyRisk(n)*navyBoost))return encounter('海军巡逻',rng);
  if(rng()<detect)return encounter(pick(['敌船','商队','劫掠'],rng),rng);
  settleArrival();
@@ -5005,13 +5173,15 @@ function encounter(kind,rng,src,pinned){
  S.encounterKind=kind;
  const T=threatOf(kind),pa=combatPower(selfSide(),0,'A');
  const ti=foeTier(kind,T,rng);
- S.encounter={kind:kind,T:T,tier:ti.key,tierLabel:ti.label,tierMult:ti.mult,easyOut:(S.lossStreak||0)>=3,
+ const sc=src==='sanction';   /* V98：名望超 36 档 → 海盗抢掠舰（按队战力×档系数） */
+ S.encounter={kind:kind,T:T,tier:ti.key,tierLabel:ti.label,tierMult:ti.mult,easyOut:(S.lossStreak||0)>=3&&!sc,
   espeed:kind==='海军巡逻'?6.0:(kind==='劫掠'?5.8:4.5),
   left:CFG.VOYAGE_FIGHT_WAIT*1000,at:Date.now(),   /* v77：遭遇战自动迎击倒计时 */
-  enemy:makeEnemy(seedFor('enemy|'+S.salt),rng,kind==='海军巡逻',T,pa,ti.mult)};
+  sanction:sc||undefined,
+  enemy:sc?v98SanctionFoe(ti.key):makeEnemy(seedFor('enemy|'+S.salt),rng,kind==='海军巡逻',T,pa,ti.mult)};
  if(pinned)S.encounter.pinned=true;
  S.lastReport=null;
- log('遭遇：'+kind+' · 旗号 '+ti.label,'b');
+ log('遭遇：'+(sc?'制裁抢掠舰（镜像你队 · 名望超 36 档）':kind)+' · 旗号 '+ti.label+'（×'+(+ti.mult).toFixed(2)+'） · 敌战力约 '+Math.round(combatPower(S.encounter.enemy,0,'B'))+' / 你 '+Math.round(pa),'b');
  if(CLOUD_MODE&&cloudToken)cloudEncounterSync(src||'arrive',!!pinned);else save();
  go('battle');
 }
@@ -5053,6 +5223,14 @@ function fight(){
  if(rep.kind==='战败'){
   S.ship.dur=Math.max(10,S.ship.dur-CFG.LOSE_DUR);
   S.lossStreak=(S.lossStreak||0)+1;S.sailBack=true;
+  /* V98：普通战败扣名望 10%（至少 5）+ 被抢 15% 金币封顶 300；被海军/猎人押走仍走坐牢赎金不重复抢 */
+  const r0f=Math.round(S.rep||0);let glF=0,rlF=0;
+  if(S.encounterKind!=='海军巡逻'){
+   glF=Math.min(CFG.V98_GOLD_SEIZE_CAP,Math.floor(Math.max(0,S.gold||0)*CFG.V98_GOLD_SEIZE));
+   if(glF>0){S.gold-=glF;log('战败被抢 '+glF+' 金（15% · 封顶 300）','b');}
+  }
+  if(typeof v98RepLossDefeat==='function')rlF=v98RepLossDefeat('战败');
+  rep.pen={gold:glF,rep:rlF,repBefore:r0f,repAfter:Math.round(S.rep||0),repTier:repTier(S),cargo:(rep.seize&&rep.seize.lost)||0};
   log('寡不敌众：船员重伤、可战人数下降，耐久 −'+CFG.LOSE_DUR+'，漂流回出发港；回港歇脚一次治好全部重伤 → 换大船 → 结伴出海','b');
  }else if(!noBattle(rep))S.lossStreak=0;
  save();
@@ -5062,9 +5240,12 @@ function fight(){
 }
 /* v39 脱身阶梯：成本随威胁档与货值上升，被咬住时交涉无效 */
 /* v47 投降洗白额度：低于一次打劫的通缉，堵住「打劫 → 投降」净负链 */
-function surrenderClear(){return Math.round(CFG.WANTED_CLEAR*CFG.SURRENDER_CLEAR);}
-/* v65 B①：被押按通缉比例洗白（10%，25–80）；投降仍走 surrenderClear（固定 10 点） */
-function wantedClear(b){return clampNum(Math.round((b||0)*CFG.WANTED_CLEAR_RATE),CFG.WANTED_CLEAR_MIN,CFG.WANTED_CLEAR_MAX);}
+/* V98：洗白 = 当前悬赏 × 20~25%（每次在区间内随机取一个比例），点数仍封 25–80；坐牢 / 投降 / 被玩家押走同口径 */
+function wantedClearRate(){return CFG.WANTED_CLEAR_RATE+Math.random()*CFG.WANTED_CLEAR_SPAN;}
+function wantedClear(b,rate){return clampNum(Math.round((b||0)*(rate===undefined?wantedClearRate():rate)),CFG.WANTED_CLEAR_MIN,CFG.WANTED_CLEAR_MAX);}
+/* V98 押人领赏：对方悬赏 ≥80 才发赏金 = 40 + 悬赏×4（封顶 800），领赏者名望 +5 且本次不加通缉；<80 维持旧规（通缉 +8） */
+function v98JailReward(b){const x=Math.max(0,b||0);return x<CFG.V98_JAIL_BOUNTY_MIN?0:Math.min(CFG.V98_JAIL_REWARD_CAP,CFG.V98_JAIL_REWARD_BASE+x*CFG.V98_JAIL_REWARD_MULT);}
+function surrenderClear(){return wantedClear(S&&S.bounty||0);}
 function cargoValue(){let v=0;GOODS.forEach(g=>{v+=(S.cargo[g]||0)*(PRICE[g]&&PRICE[g][S.port]?PRICE[g][S.port]:20);});return v;}
 function parleyCost(){const e=S.encounter;if(!e)return CFG.PARLEY_BASE;
  let v=CFG.PARLEY_BASE+CFG.PARLEY_T*(e.T||0)+CFG.PARLEY_CARGO*cargoValue();
@@ -5105,9 +5286,9 @@ function surrender(){
  S.encounter=null;S.encounterKind=null;S.lastReport=null;
  imprison(CFG.SURRENDER_DISCOUNT);
 }
-/* v62 必遇缉盗舰：不镜像玩家。按通缉派兵、官军兵种模板、阶位按通缉绝对档、船系数随通缉再乘档位倍率、
-   机动 = 玩家 × 0.80、士气 80；缉盗舰也抽三档（巡逻艇 0.70× / 巡逻舰 1.00× / 旗舰 1.35×），
-   档位由 (通缉−150)/75 推概率并写回 ev.ti，卡面、迎击、逃跑共用同一档。 */
+/* V98 缉盗舰：按悬赏绝对线（悬赏战力 6×1.3^(悬赏/25−1) 换算同档 T）派兵；悬赏 ≥570 改为制裁缉盗舰 =
+   镜像己方整队编制（buff 按档系数 0.90 / 1.05 / 1.12 缩放）；三档固定权重（弱 35% / 强 25%，缉盗舰偏查防）；
+   档位写回 ev.ti，卡面、迎击、逃跑共用同一档。 */
 function navyCardWT(){return clampNum(Math.floor(Math.max(0,(S.bounty||0)-CFG.WANTED_NAVY_GUILD)/CFG.NAVY_CARD_TIER_SPAN),0,CFG.THREAT_MAX);}
 function navyCardCrew(ti){
  const base=clampNum(CFG.NAVY_CARD_CREW_BASE+Math.floor((S.bounty||0)/CFG.NAVY_CARD_CREW_PER),CFG.NAVY_CARD_CREW_MIN,CFG.NAVY_CARD_CREW_MAX);
@@ -5116,21 +5297,15 @@ function navyCardCrew(ti){
 }
 function navyCardTier(ev){
  if(ev&&ev.ti)return ev.ti;
- const ti=foeTier('navyCard',navyCardWT(),PRNG(seedFor('navycardtier|'+((ev&&ev.seed)||S.salt)+'|'+(S.salt||0))));
+ const ti=foeTier('navyCard',threatOf('海军巡逻'),PRNG(seedFor('navycardtier|'+((ev&&ev.seed)||S.salt)+'|'+(S.salt||0))));
  if(ev)ev.ti=ti;
  return ti;
 }
+/* V98：缉盗舰强度 = 悬赏绝对线（等价档表）；悬赏 ≥570 起改成「制裁缉盗舰」= 你队战力 × 档系数（三档看运气） */
 function navyCardFoe(ev){
- const b=S.bounty||0,bf=heroBuffs(),wT=navyCardWT(),ti=navyCardTier(ev);
- const n=navyCardCrew(ti),rng=PRNG(seedFor('navycardfoe|'+((ev&&ev.seed)||S.salt)+'|'+(S.salt||0)));
- const ct=clampNum(Math.floor(b/CFG.NAVY_CARD_TIER_BY),0,CFG.THREAT_MAX);
- const avgT=clampNum(CFG.NAVY_CARD_TIER_BASE+CFG.NAVY_CARD_TIER_STEP*ct,1,CFG.NAVY_CARD_TIER_MAX);
- const tpl=CFG.NAVY_CARD_BRANCH,crew=[];
- for(let i=0;i<n;i++)crew.push({id:'nc-'+i,shipId:'enemy',branch:BRANCH[tpl[i%tpl.length]%4],
-  tier:clampNum(Math.round(avgT+(rng()-.5)*CFG.NAVY_CARD_TIER_JITTER),1,CFG.NAVY_CARD_TIER_MAX),alive:true,hurt:false,xp:0});
- const shipF=Math.min(CFG.NAVY_CARD_SHIPF_MAX,CFG.NAVY_CARD_SHIPF_BASE+CFG.NAVY_CARD_SHIPF_STEP*wT)*ti.mult;
- const man=(S.ship.speed*.6+bf.maneuver)*CFG.NAVY_CARD_MANEUVER;
- return buildSide(crew,n,shipF,CFG.NAVY_CARD_MORALE,man);
+ const b=S.bounty||0,T=threatOf('海军巡逻'),ti=navyCardTier(ev);
+ if(b>=CFG.V98_BOUNTY_TOP)return v98SanctionFoe(ti.key);
+ return v98Foe(v98E(T)*ti.mult,T);
 }
 /* v65 悬赏猎人：只拦通缉 T≥1 的孤狼（队伍 1 人）；该趟缉盗舰抽到弱/平档时按 20%+3%T 改判。
    ev.hunter 惰性判定并缓存（同一张卡渲染与结算同档）；强档趟不会同出，队伍 ≥2 也不会出现。 */
@@ -5424,14 +5599,20 @@ function bailFriend(id){
 function dispoSentence(f){return Math.max(CFG.JAIL_FLOOR,Math.min(240,30+((f&&f.bounty)||0)*2));}
 function showDispo(fid){
  const f=friendById(fid);if(!f||f.jail)return;
- const sen=dispoSentence(f);
+ const sen=dispoSentence(f),b=Math.max(0,f.bounty||0),aw=v98JailReward(b);
  let h='<div class="fh">战败处置 · '+esc(f.name)+'</div><div class="fl">';
- h+=row('对方',esc(f.name)+' <em>'+(f.place||'海上')+' · '+(f.gold||0)+' 金</em>');
+ h+=row('对方',esc(f.name)+' <em>'+(f.place||'海上')+' · '+(f.gold||0)+' 金 · 悬赏 '+b+'</em>');
  h+=row('选择一','<em class="ok">当场释放</em> <em>你声望 +2，江湖说你有度量</em>');
- h+=row('选择二','<em class="bad">押去黑帆地牢</em> <em>刑期 '+sen+' 秒（30+败者通缉×2，封顶 240），你通缉 +8</em>');
- h+='<div class="fn">打赢真人后由你定他的下场：释放留个人情；关押让对方一段时间出不了海，他可以被别人 ⛓ 捞出去（捞人的钱销毁）。海军战败不在此列，仍按海军规则处理。</div>';
+ if(aw){
+  const lo=wantedClear(b,CFG.WANTED_CLEAR_RATE),hi=wantedClear(b,CFG.WANTED_CLEAR_RATE+CFG.WANTED_CLEAR_SPAN);
+  h+=row('选择二','<em class="bad">押去黑帆地牢</em> <em>刑期 '+sen+' 秒（30+败者悬赏×2，封顶 240）；悬赏 ≥'+CFG.V98_JAIL_BOUNTY_MIN+' → 交官府领赏 <b class="ok" style="display:inline">+'+aw+' 金</b>、名望 <b class="ok" style="display:inline">+'+CFG.V98_JAIL_REWARD_REP+'</b>（本次不加通缉）；对方悬赏洗白 '+(lo===hi?lo+' 点':lo+'–'+hi+' 点')+'（20%–25%，封 25–80）</em>');
+ }else{
+  const lo=wantedClear(b,CFG.WANTED_CLEAR_RATE),hi=wantedClear(b,CFG.WANTED_CLEAR_RATE+CFG.WANTED_CLEAR_SPAN);
+  h+=row('选择二','<em class="bad">押去黑帆地牢</em> <em>刑期 '+sen+' 秒（30+败者悬赏×2，封顶 240），你通缉 +8（对方悬赏 '+b+' ＜'+CFG.V98_JAIL_BOUNTY_MIN+'，无赏金；入牢后其悬赏仍洗白 '+(lo===hi?lo+' 点':lo+'–'+hi+' 点')+'）</em>');
+ }
+ h+='<div class="fn">打赢真人后由你定他的下场：释放留个人情；关押让对方一段时间出不了海，他可以被别人 ⛓ 捞出去（捞人的钱销毁）。押的是悬赏 ≥'+CFG.V98_JAIL_BOUNTY_MIN+' 的重犯时，官府按 40+悬赏×4（封顶 800）发赏金，你名望 +'+CFG.V98_JAIL_REWARD_REP+'、本次不加通缉，对方悬赏洗白 20%–25%（封 25–80 点）。海军战败不在此列，仍按海军规则处理。</div>';
  h+='<div class="fn">'+btn('释放 '+esc(f.name),'dispoRel',fid,false,'','ibtn wide primary')+' '+
-    btn('关押 '+sen+' 秒','dispoJail',fid,false,'','ibtn wide')+'</div></div>';
+    btn(aw?('押去领赏 +'+aw+' 金'):('关押 '+sen+' 秒'),'dispoJail',fid,false,'','ibtn wide')+'</div></div>';
  $('modalBody').innerHTML=h;$('modal').className='on';
  document.body.classList.add('paneOpen');document.body.classList.remove('rosterMode');
 }
@@ -5444,11 +5625,19 @@ function dispoRel(fid){
 function dispoJail(fid){
  if(CLOUD_MODE){cloudDispo(fid,'jail');return;}
  const f=friendById(fid);if(!f||f.jail)return;
- const sen=dispoSentence(f);
+ const sen=dispoSentence(f),b=Math.max(0,f.bounty||0),aw=v98JailReward(b);
  f.jail={sentence:sen,until:Date.now()+sen*1000,home:f.place||f.home||PORTS[0]};
- f.state='jail';S.bounty+=8;
+ f.state='jail';
  if(S.lobby){const m=S.lobby.members.find(x=>x.id===fid);if(m)m.jail=f.jail;}
- log('处置 '+f.name+'：押去黑帆地牢 '+sen+' 秒 · 通缉 +8','b');
+ if(aw){
+  const cl=wantedClear(b);f.bounty=Math.max(0,b-cl);
+  S.gold+=aw;S.rep+=CFG.V98_JAIL_REWARD_REP;
+  log('处置 '+f.name+'：押去黑帆地牢 '+sen+' 秒 · 悬赏 '+b+' ≥'+CFG.V98_JAIL_BOUNTY_MIN+' → 领赏 +'+aw+' 金 / 名望 +'+CFG.V98_JAIL_REWARD_REP+'（不加通缉）· 对方悬赏洗白 −'+cl+'（'+b+'→'+f.bounty+'）','g');
+ }else{
+  const cl=wantedClear(b);f.bounty=Math.max(0,b-cl);
+  S.bounty+=8;
+  log('处置 '+f.name+'：押去黑帆地牢 '+sen+' 秒 · 通缉 +8 · 对方悬赏洗白 −'+cl+'（'+b+'→'+f.bounty+'）','b');
+ }
  S.stats.jailDecisions=(S.stats.jailDecisions||0)+1;
  closeModal();save();render();
 }
@@ -5796,7 +5985,7 @@ function showHud(){
  h+=row('编制构成','船长 1 · 英雄 '+(S.heroes||[]).length+' · 水手 '+crewBreakdown().sailor+' <em>共 '+n+'/'+cap+'</em>');
  h+=row('英雄位 / 全队加成',(S.heroes||[]).length+' / '+S.ship.heroes+' <em>'+buffSummary()+'</em>');
  h+=row('士气','<b data-r="morale">'+S.morale+'</b> / 100 <em data-r="moraltip"'+(moraleEff()<35?' class="bad"':'')+'>'+moraleTip()+'</em>');
- h+='<div class="fn">士气以 50 为基准：你每 ±1 点综合战力 ±0.4%（1–100 点 = ×0.80–×1.20）；每击伤害上，低于 50 每点让我方 −0.5%，高于 50 每点让敌方对我方 −0.5%（敌方士气高于 50 同样压低我方伤害）；遭遇按你「不含士气」的战力配对，高士气是净优势。战中每损 1 人 −2 点，归零即溃逃。饮酒 +18。</div>';
+ h+='<div class="fn">士气以 50 为基准：你每 ±1 点综合战力 ±0.4%（1–100 点 = ×0.80–×1.20）；每击伤害上，低于 50 每点让我方 −0.5%，高于 50 每点让敌方对我方 −0.5%（敌方士气高于 50 同样压低我方伤害）；V98 起敌兵按名望档绝对基准（同档混编参考队 E(T) × 弱 0.935 / 平 1.00 / 强 1.05）出阵，士气只作用在我方结算，高士气是净优势。战中每损 1 人 −2 点，归零即溃逃。饮酒 +18。</div>';
  h+=row('港口驻守',S.garrison?(S.garrison.port+' 驻守中 · 收 '+S.garrison.tolls+' 笔 / '+S.garrison.tollGold+' 金 · 通缉 +'+S.garrison.wanted):'未驻守 <em>港口页可驻守本港</em>');
  h+=row('火炮 / 护甲',S.ship.cannon+' / '+S.ship.armor);
  h+=row('船只耐久','<b data-r="dur">'+S.ship.dur+' / '+S.ship.maxdur+'</b> <em data-r="durtip">剩 '+Math.round(durR*100)+'%</em>');
@@ -5948,8 +6137,10 @@ function reset(){
  streetDropOwn();try{localStorage.removeItem(saveKeyOf(ACTIVE));}catch(e){}stopGarrisonTimer();if(_autoJailTimer){clearTimeout(_autoJailTimer);_autoJailTimer=null;}S=makeDefaultState();save();closeModal();go('port');toast('已重置');}
 
 /* ========== 坐牢：时间戳补算，不每秒 tick ========== */
-function imprison(discount){
- const d=discount||1;
+function imprison(discount,opts){
+ const d=discount||1,noRep=!!(opts&&opts.noRep);
+ /* V98：坐牢（含投降 / 被押）再折名望 10%（至少 5）；驻守清剿走 noRep 不重复扣 */
+ const repL=noRep?0:(typeof v98RepLossDefeat==='function'?v98RepLossDefeat('坐牢'):0);
  if(S.voyage){S.port=S.voyage.from;S.voyage=null;} /* 被海军押回出发港 */
  /* V47 状态机断链修复：无论战败入狱还是主动投降，遭遇态一律收干净；
     否则出狱时 atPort() 为 false，go('port') 被守卫拦下，卡在空白地牢页。 */
@@ -5966,8 +6157,7 @@ function imprison(discount){
  S.bounty=Math.max(0,S.bounty-clear);
  S.lossStreak=(S.lossStreak||0)+1;
  S.stats.jails++;
- log(d<1?('主动投降，按通缉 '+wanted+' 判 '+sen+' 秒；服刑后通缉 −'+clear)
-       :('被海军击败，按通缉 '+wanted+' 判 '+sen+' 秒；服刑后通缉 −'+clear),'b');
+ log((d<1?'主动投降':'被押入狱')+'，按通缉 '+wanted+' 判 '+sen+' 秒；坐牢洗白 −'+clear+'（通缉 '+wanted+'→'+S.bounty+' · 按 20%–25%，封 25–80）'+(noRep?'':'；坐牢折名望 −'+repL),'b');
  save();go('jail');armJail();
 }
 function tunnel(){
@@ -6062,6 +6252,7 @@ document.addEventListener('click',function(ev){
  if(a==='logbook'){showLog();return;}
  if(a==='tools'){showTools();return;}
  if(a==='rank'){showRank();return;}
+ if(a==='wantedView'){showWanted(v);return;}
  if(a==='rankRefresh'){cloudWorldPoll(true).then(function(){showRank();});return;}
  if(a==='closeModal'){closeModal();return;}
  if(a==='drawer'){openDrawer(v);return;}
@@ -6572,6 +6763,7 @@ async function cloudTrade(g,side){
 async function cloudFight(){
  if(!CLOUD_MODE||!cloudToken||!ACTIVE)return;
  if(cloudFightBusy)return;
+ const prePen={gold:Math.round(S.gold||0),rep:Math.round(S.rep||0),cargo:JSON.parse(JSON.stringify(S.cargo||{}))};
  cloudFightBusy=true; cloudHold++;
  try{
   for(var t=0;t<4;t++){
@@ -6581,6 +6773,12 @@ async function cloudFight(){
     var keepFriends=S.friends, keepLobby=S.lobby;
     S=cloudStateFromSnap(res.snap);
     S.friends=keepFriends; S.lobby=keepLobby;
+    /* V98：云端战报补「被抢金 / 名望 A→B / 被夺货」明细（服务端同规：15% 封顶 300、名望 −10% 至少 5） */
+    if(S.lastReport&&S.lastReport.kind==='战败'){
+     let lostC=0;GOODS.forEach(function(g){const q=(prePen.cargo&&prePen.cargo[g])||0,w=(S.cargo&&S.cargo[g])||0;if(q>w)lostC+=q-w;});
+     S.lastReport.pen={gold:Math.max(0,prePen.gold-Math.round(S.gold||0)),rep:Math.max(0,prePen.rep-Math.round(S.rep||0)),
+      repBefore:prePen.rep,repAfter:Math.round(S.rep||0),repTier:repTier(S),cargo:lostC};
+    }
     lastSavedGold=Math.round(S.gold||0);lastSavedRep=Math.round(S.rep||0);lastSavedBounty=Math.round(S.bounty||0);
     cloudDirty=false;
     stopFightCd();
@@ -7222,7 +7420,7 @@ function cloudHandleEvents(evs){
   else if(ev.kind === 'bail'){ log(who + ' 花 ' + g + ' 金把你捞出地牢，回到 ' + (p.port || '港口'), 'g'); toast(who + ' 把你捞出来了'); }
   else if(ev.kind === 'raid'){ log('海上被 ' + who + ' 黑吃黑：被抢 ' + g + ' 金与全部货舱', 'b'); toast('被 ' + who + ' 黑吃黑，损失惨重'); }
   else if(ev.kind === 'dispo_release'){ log(who + ' 打赢后放你一马（当场释放）', 'n'); }
-  else if(ev.kind === 'dispo_jail'){ log(who + ' 把你押去黑帆地牢 ' + (p.sentence || 0) + ' 秒', 'b'); toast('被 ' + who + ' 押进地牢'); }
+  else if(ev.kind === 'dispo_jail'){ log(who + ' 把你押去黑帆地牢 ' + (p.sentence || 0) + ' 秒' + (p.cleared ? ' · 你的悬赏被洗白 −' + p.cleared : '') + (p.reward ? '（对方领赏 ' + p.reward + ' 金）' : ''), 'b'); toast('被 ' + who + ' 押进地牢'); }
   else if(ev.kind === 'garrison_break'){ log('驻守 ' + (p.port || '') + ' 被 ' + who + ' 攻破，驻守撤销', 'b'); toast(who + ' 夺走了你的驻守港'); }
   else if(ev.kind === 'team_settle'){ log('船队航程（队长 ' + who + '）结束：抵达 ' + (p.port || '—') + '，金币结算为 ' + g + ' 金', 'g'); }
   else if(ev.kind === 'team_fight'){ var isEv = (p.src === 'event'), tf = isEv ? '船队事件战分账' : '船队并战分账'; log(tf + '（队长 ' + who + '）：' + (p.kind || '战斗') + ' · 战利品 ' + (p.loot || 0) + ' 金，你按战力份额入账 +' + g + ' 金', 'g'); toast(tf + '：+' + g + ' 金（队长 ' + who + '）'); }
@@ -7243,6 +7441,7 @@ async function cloudWorldPoll(force){
   cloudRebuildFriends();
   if(res.rev !== cloudRev){ await cloudPullAndMerge(); }
   else if(S.page === 'lobby') render();
+  else if(S.page === 'tavern') renderTavern();
   else if(S.page === 'street' && _streetTab === 'others' && !cloudShopBusy && !cloudStreetBusy && Date.now() - cloudStreet.at > 6000) cloudStreetRefresh();
  } finally { cloudPollBusy = false; }
 }
@@ -7250,6 +7449,7 @@ async function cloudWorldPoll(force){
 /* ---------- 世界榜 ---------- */
 function showRank(){
  var top = cloudWorld.top || [], b = cloudWorld.bounty || [], me = cloudName;
+ b = b.filter(function(p){ return p && p.name && (p.bounty || 0) >= CFG.V98_JAIL_BOUNTY_MIN; });
  var h = '<div class="fh">海域风云榜 · 全服在线 ' + (cloudWorld.online || 0) + ' 人</div><div class="fl">';
  h += '<div class="fn">声望榜（前 20）</div>';
  if(!top.length) h += '<div class="fn">暂无船长上榜——出海跑商、打胜仗涨声望。</div>';
@@ -7258,13 +7458,33 @@ function showRank(){
   h += '<div class="fn" style="padding:3px 0;border-bottom:1px dashed rgba(217,166,75,.14)"><b style="color:#f0cf85">#' + (i + 1) + ' ' + esc(p.name) + '</b>' + (p.name === me ? ' <b class="ok">（你）</b>' : '') +
    ' <em class="frstate" style="display:inline">声望 ' + p.rep + ' · 通缉 ' + p.bounty + ' · 战力 ' + (p.power || 0) + ' · ' + (p.crew || 1) + ' 人 · ' + where + (p.online ? ' · <b class="ok">在线</b>' : ' · 离线') + '</em></div>';
  });
- h += '<div class="fn">悬赏榜（前 10）</div>';
- if(!b.length) h += '<div class="fn">海面太平，暂无悬赏。</div>';
- b.forEach(function(p, i){
-  var where = p.state === 'port' ? (p.garrison ? '驻守 ' + p.garrison : (p.port || '—')) : (p.state === 'jail' ? '坐牢' : '海上');
-  h += '<div class="fn" style="padding:3px 0;border-bottom:1px dashed rgba(217,166,75,.14)"><b style="color:#f0cf85">#' + (i + 1) + ' ' + esc(p.name) + '</b> <em class="bad" style="display:inline">通缉 ' + p.bounty + '</em> <em class="frstate" style="display:inline">' + where + (p.online ? ' · <b class="ok">在线</b>' : ' · 离线') + '</em></div>';
+ h += '<div class="fn">通缉榜（悬赏 ≥' + CFG.V98_JAIL_BOUNTY_MIN + ' · 最多 ' + CFG.V98_WANTED_BOARD_CAP + ' 条 · 点人看详情）</div>';
+ if(!b.length) h += '<div class="fn">海面太平，暂无 ≥' + CFG.V98_JAIL_BOUNTY_MIN + ' 的通缉悬赏。</div>';
+ b.slice(0, CFG.V98_WANTED_BOARD_CAP).forEach(function(p, i){
+  var where = p.state === 'port' ? (p.garrison ? '驻守 ' + p.garrison : (p.port || '—')) : (p.state === 'jail' ? '牢里' : '海上');
+  h += '<div class="fn" style="padding:3px 0;border-bottom:1px dashed rgba(217,166,75,.14)"><b style="color:#f0cf85;cursor:pointer" data-act="wantedView" data-v="' + esc(p.name) + '">#' + (i + 1) + ' ' + esc(p.name) + '</b> <em class="bad" style="display:inline;cursor:pointer" data-act="wantedView" data-v="' + esc(p.name) + '">悬赏 ' + p.bounty + '</em> <em class="frstate" style="display:inline">' + where + (p.online ? ' · <b class="ok">在线</b>' : ' · 离线') + '</em></div>';
  });
  h += '</div><div class="fn">' + btn('刷 新 榜 单', 'rankRefresh', undefined, false, '', 'ibtn') + ' <em>云端数据 · 在线时每 20 秒自动刷新</em></div>';
+ $('modalBody').innerHTML = h; $('modal').className = 'on';
+ document.body.classList.add('paneOpen'); document.body.classList.remove('rosterMode');
+}
+
+/* V98：通缉榜单条详情（悬赏 / 位置 / 在线 / 押去地牢可领赏金与洗白点数） */
+function showWanted(name){
+ var list = cloudWorld.bounty || [], p = null;
+ for(var i = 0; i < list.length; i++) if(list[i] && list[i].name === name){ p = list[i]; break; }
+ if(!p || (p.bounty || 0) < CFG.V98_JAIL_BOUNTY_MIN){ toast('通缉榜上已没有这位船长'); return; }
+ var b = Math.max(0, p.bounty || 0), aw = v98JailReward(b),
+  lo = wantedClear(b, CFG.WANTED_CLEAR_RATE), hi = wantedClear(b, CFG.WANTED_CLEAR_RATE + CFG.WANTED_CLEAR_SPAN);
+ var where = p.state === 'port' ? (p.garrison ? '驻守 ' + p.garrison : (p.port || '港口')) : (p.state === 'jail' ? '牢里' : '海上');
+ var h = '<div class="fh">通缉榜 · ' + esc(p.name) + '</div><div class="fl">';
+ h += row('悬赏', '<b class="bad" style="display:inline">' + b + ' 金</b> <em>达到领赏门槛（≥' + CFG.V98_JAIL_BOUNTY_MIN + '）</em>');
+ h += row('位置', esc(where) + ' <em>' + (p.state === 'jail' ? '正在黑帆地牢服刑' : '自由身') + '</em>');
+ h += row('在线', p.online ? '<em class="ok">在线</em>' : '<em>离线</em>');
+ h += row('押去地牢', '<em class="ok">打赢并押去地牢：领赏 +' + aw + ' 金、名望 +' + CFG.V98_JAIL_REWARD_REP + '（不加通缉）</em>');
+ h += row('对方洗白', '押入地牢后其悬赏洗白 ' + (lo === hi ? lo + ' 点' : lo + '–' + hi + ' 点') + '（当前悬赏 20%–25%，封 25–80）');
+ h += '<div class="fn">通缉榜只列悬赏 ≥' + CFG.V98_JAIL_BOUNTY_MIN + ' 的真人船长（最多 ' + CFG.V98_WANTED_BOARD_CAP + ' 条）。酒馆与海域风云榜都能看到；在海上黑吃黑或同港打劫打赢对方后，在「战败处置」里选「押去领赏」即可领赏金。</div>';
+ h += '<div class="fn">' + btn('看完整风云榜', 'rank') + ' ' + btn('关闭', 'closeModal') + '</div></div>';
  $('modalBody').innerHTML = h; $('modal').className = 'on';
  document.body.classList.add('paneOpen'); document.body.classList.remove('rosterMode');
 }
@@ -7464,17 +7684,27 @@ async function cloudDispo(fid, mode){
  var res = await crpc('bs_dispo', { p_token: cloudToken, p_target: f.name, p_mode: mode });
  if(!res || !res.ok){ toast((res && res.msg) || '处置失败'); if(res && res.auth) cloudAuthLost(); return; }
  cloudRev = res.myRev || cloudRev;
+ if(res.myGold !== undefined) S.gold = res.myGold;
  if(mode === 'release'){
-  if(res.myRep !== undefined) S.rep = res.myRep;
+  if(res.myRep !== undefined) S.rep = res.myRep; else S.rep += 2;
   log('处置 ' + f.name + '：当场释放 · 声望 +2', 'g');
  }else{
   if(res.myBounty !== undefined) S.bounty = res.myBounty;
+  if(res.myRep !== undefined) S.rep = res.myRep;
   if(!res.already){
    var sen = res.sentence || dispoSentence(f);
+   var reward = res.reward || 0, repGain = res.repGain || 0, cleared = res.cleared || 0, b0 = Math.max(0, f.bounty || 0);
    f.jail = { sentence: sen, until: Date.now() + sen * 1000, home: f.place || f.home || PORTS[0] };
    f.state = 'jail';
    S.stats.jailDecisions = (S.stats.jailDecisions || 0) + 1;
-   log('处置 ' + f.name + '：押去黑帆地牢 ' + sen + ' 秒 · 通缉 +8', 'b');
+   if(res.targetBounty !== undefined) f.bounty = Math.max(0, res.targetBounty);
+   else if(cleared) f.bounty = Math.max(0, b0 - cleared);
+   if(reward || repGain){
+    log('处置 ' + f.name + '：押去黑帆地牢 ' + sen + ' 秒 · 领赏 +' + reward + ' 金 / 名望 +' + repGain + '（不加通缉）· 对方悬赏洗白 −' + cleared + '（' + b0 + '→' + Math.max(0, b0 - cleared) + '）', 'g');
+    if(reward) toast('押解重犯到案：领赏 +' + reward + ' 金 · 名望 +' + repGain);
+   }else{
+    log('处置 ' + f.name + '：押去黑帆地牢 ' + sen + ' 秒 · 通缉 +8', 'b');
+   }
   }
  }
  lastSavedGold = S.gold; lastSavedRep = S.rep; lastSavedBounty = S.bounty;

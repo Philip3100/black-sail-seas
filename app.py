@@ -6,7 +6,7 @@
    与本地巡检脚本 audit.js（V83：runAudit 从首页剥离，联机域不加载）；其余路径（备份、
    测试脚本、assets 设计稿、.tmp_ref、目录列表）一律 404 —— 杜绝公开目录与备份泄漏。
 3. 文本资源（html/js/json/css/svg）按 Accept-Encoding 响应 gzip，结果按 (mtime,size)
-   缓存，index.html 约 492 KB → gzip 约 161 KB（V97 事件战并队分账：云端 bs_vevent /
+   缓存，index.html 约 500 KB → gzip 约 169 KB（V98 名望绝对档 0–36 + 敌兵混编 + 制裁舰镜像 + 战败罚则 + 押人赏金 / 通缉榜，本地完成未上线，云端 SQL 见 docs/mp_v98_cloud.sql；V97 事件战并队分账：云端 bs_vevent /
    bs_skirmish 并队结算分账，本地 vevent evLoot 分账 + team_fight 文案 + 到港 settle 先
    刷新船队；V96 文案去 tick 化（迎击/开战 + 回合）+ 云端 bs_fight 并队结算 P0 与并队
    战力面板同源；V95 美术排版改版：7 张新场景插画（航行/战斗/地牢/码头货栈/组队大厅/
