@@ -118,7 +118,7 @@ add('W3 · 全场最大单位毛利远超军粮开销',(()=>{let gain=0;
  add('Z1 · 同页重绘保留滚动位置，切场景归零',typeof captureScroll==='function'&&typeof restoreScroll==='function'&&render.toString().indexOf('captureScroll()')>=0&&render.toString().indexOf('restoreScroll(m)')>=0&&captureScroll.toString().indexOf('_renderPage')>=0,'买卖/招募后列表不回弹');
  add('Z2 · 阵亡水手自动移出名册，无需点清退',syncCrew.toString().indexOf('S.crew=S.crew.filter')>=0&&showRoster.toString().indexOf("'purge'")<0&&migrate.toString().indexOf('alive!==false')>=0,'编制自动腾出，旧存档尸体也清掉');
  add('Z3 · 综合战力只显示数值，不写计算方式',showHud.toString().indexOf('兵力×单兵×船舰×士气×机动')<0&&showRoster.toString().indexOf('兵力×单兵×船舰×士气×机动')<0&&renderBattle.toString().indexOf('战力含兵力')<0&&showHud.toString().indexOf("row('综合战力'")>=0);
- add('Z4 · 骑砍式兵力表明确区分现有兵力与船员编制（组队上限 5 人另在好友列表）',typeof crewTable==='function'&&crewTable().indexOf('现有兵力')>=0&&crewTable().indexOf('船员编制')>=0&&crewTable().indexOf('还可招募')>=0&&document.querySelector('#hudSub').textContent.indexOf('现有兵力')>=0&&document.querySelector('#hudSub').textContent.indexOf('船员编制')>=0&&document.querySelector('#hudSub').textContent.indexOf('队伍上限')<0,'两数各带中文标签 + 分兵种人数');
+ add('Z4 · 骑砍式兵力表明确区分现有兵力与船员编制（组队上限 5 人另在好友列表）',typeof crewTable==='function'&&crewTable().indexOf('现有兵力')>=0&&crewTable().indexOf('船员编制')>=0&&crewTable().indexOf('还可招募')>=0&&document.querySelector('#hud [data-r="crew"]')!==null&&document.querySelector('#hud [data-r="cap"]')!==null&&document.querySelector('#hud .cb1row').textContent.indexOf('/')>=0&&document.querySelector('#hud').textContent.indexOf('队伍上限')<0,'底条「兵 8/13」同格显示 + 名册明细带中文标签 + 分兵种人数');
  /* v21 巡检：固定一倍速 / 同航线必遇 */
  add('AA1 · 无快进档，航程统一一倍速 90 秒（跨 2 段 135 秒）',VOYAGE_SEC===90&&voyageSec()===90&&voyageWindow()===90&&routeTo(PORTS[(PORTS.indexOf(S.port)+1)%4]).sec===90&&routeTo(PORTS[(PORTS.indexOf(S.port)+2)%4]).sec===135&&typeof setFast==='undefined'&&typeof fastCycle==='undefined'&&document.querySelector('[data-act="fastCycle"]')===null,'×1 固定 / 无 ×2 ×4');
  add('AA2 · 同航线判定 = 同海段 + 时间窗重叠',typeof sameRoute==='function'&&sameRoute({segs:[0,1],start:0,at:60000},{segs:[1,2],start:10000,at:70000})===true&&sameRoute({segs:[0],start:0,at:60000},{segs:[2],start:10000,at:70000})===false&&sameRoute({segs:[0],start:0,at:60000},{segs:[0],start:70000,at:120000})===false,'非同段/不重叠都不相遇');
@@ -522,7 +522,7 @@ add('W3 · 全场最大单位毛利远超军粮开销',(()=>{let gain=0;
    unitPower.toString().indexOf('CFG.UNIT_BASE')>=0&&
    combatPower.toString().indexOf('unitPower(u,sea,tag)')>=0,
    'POWER_EDGE '+CFG.POWER_EDGE);
- add('AN5 · 窗口全部半透明，与酒馆大卡同一套深青玻璃',(()=>{
+ add('AN5 · 窗口半透明与酒馆大卡同一套深青玻璃；底部船长舱条为读数清晰做成近不透明',(()=>{
    const A=el=>{const c=getComputedStyle(el),v=c.backgroundImage+'|'+c.backgroundColor;
      return [...v.matchAll(/rgba?\([^)]*\)/g)].map(m=>{
        const p=m[0].replace(/rgba?\(|\)/g,'').split(',');return p.length>3?+p[3]:1;});};
@@ -530,10 +530,11 @@ add('W3 · 全场最大单位毛利远超军粮开销',(()=>{let gain=0;
    const box=A(document.getElementById('modalBox')),dr=A(document.getElementById('drawer')),
      hud=A(document.getElementById('hud')),big=A(document.querySelector('.frame.f-big')),
      mask=A(document.getElementById('modal')),toast=A(document.getElementById('toast'));
-   return mx(box)<.88&&mx(box)>.5&&mx(dr)<.88&&mx(hud)<.88&&mx(big)<.9&&
+   return mx(box)<.88&&mx(box)>.5&&mx(dr)<.88&&mx(big)<.9&&
+     mx(hud)>=.9&&mx(hud)<=1&&
      mx(mask)<.62&&mx(toast)<.9&&
      document.querySelector('style').textContent.indexOf('V40 · 窗口半透明')>=0;
- })(),'弹层 / 抽屉 / HUD / 贴画内框 / 遮罩 / toast 统一降不透明度');
+ })(),'弹层 / 抽屉 / 贴画内框 / 遮罩 / toast 半透明（<0.9）；底条船长舱 rgba(.97–.98) 保证数值看得清');
  add('AN6 · 半透明后文字仍压暗底，保证贴图上看得清',(()=>{
    const css=document.querySelector('style').textContent;
    return css.indexOf('V40 · 窗口半透明')>=0&&
@@ -782,15 +783,15 @@ add('W3 · 全场最大单位毛利远超军粮开销',(()=>{let gain=0;
  add('AV1 · 8 张场景贴图已切 WebP（V90，q80）',(()=>{
    const css=document.querySelector('style').textContent;
    return ['market_bg','voyage_bg','battle_bg','lobby_bg','dock_bg','tavern_bg','jail_bg','port_bg']
-     .every(n=>css.indexOf('./'+n+'.webp?v=90')>=0)&&css.indexOf('_bg.jpg')<0&&css.indexOf('?v=46')<0;
+     .every(n=>css.indexOf('./'+n+'.webp?v=95')>=0)&&css.indexOf('_bg.jpg')<0&&css.indexOf('?v=46')<0;
  })(),'919×1976 WebP q80：12 张 8.09MB → 2.70MB（省 67%）');
  add('AV2 · 舞台与港口背景同步走 WebP V90',(()=>{
-   return fitWrap.toString().indexOf("stageBg(S.page)+'?v=90")>=0&&
-     go.toString().indexOf("(PORT_BG[S.port]||'port_bg.webp')+'?v=90")>=0;
+   return fitWrap.toString().indexOf("stageBg(S.page)+'?v=95")>=0&&
+     go.toString().indexOf("(PORT_BG[S.port]||'port_bg.webp')+'?v=95")>=0;
  })(),'避免浏览器 / CDN 继续读旧图');
  add('AV3 · 名册甲板贴图同走 WebP V90',(()=>{
-   return document.querySelector('style').textContent.indexOf('roster_bg.webp?v=90')>=0;
- })(),'12 张场景/名册图统一 WebP + v=90');
+   return document.querySelector('style').textContent.indexOf('roster_bg.webp?v=95')>=0;
+ })(),'12 张场景/名册图统一 WebP + v=95');
  add('AW1 · 补给与粮食合一，点数/补给包字段彻底清除',(()=>{
    const st=makeDefaultState();
    return st.supply===undefined&&PRICE['补给包']===undefined&&CFG.FOOD_PER_SUPPLY===undefined&&
@@ -835,8 +836,8 @@ add('W3 · 全场最大单位毛利远超军粮开销',(()=>{let gain=0;
  })(),'7 枚铜徽圆心 90.04%，窄框右缘 82.8% 不越界');
  add('AX3 · 贴图版本统一抬到 90（WebP），旧版号全部清除',(()=>{
    const css=document.querySelector('style').textContent;
-   return css.indexOf('?v=44')<0&&css.indexOf('roster_bg.webp?v=90')>=0&&
-     (css.match(/\?v=90/g)||[]).length>=9&&css.indexOf('?v=46')<0;
+   return css.indexOf('?v=44')<0&&css.indexOf('roster_bg.webp?v=95')>=0&&
+     (css.match(/\?v=95/g)||[]).length>=9&&css.indexOf('?v=46')<0;
  })(),'CDN / 手机不会继续读旧版糊图');
  add('AX4 · 拉满后的窗口右缘不超过金边内沿',(()=>{
    const sc=$('page-market'),pt=$('page-port'),bak=sc.className,bak2=pt.className;
@@ -848,12 +849,13 @@ add('W3 · 全场最大单位毛利远超军粮开销',(()=>{let gain=0;
    return (b.right-w.left)/w.width<=.9651&&(b.left-w.left)/w.width>=.02&&
      (p.right-w.left)/w.width<.84;
  })(),'子页 ≤96.5% / 主页面 <84%');
- add('AX5 · 右上 HUD 与拉满内容框不重叠',(()=>{
+ add('AX5 · 底部船长舱条与上方内容框不重叠',(()=>{
    const sc=$('page-market'),bak=sc.className;sc.className='scene scene-market active';
    const h=$('hud').getBoundingClientRect(),b=sc.querySelector('.f-big').getBoundingClientRect();
    sc.className=bak;
-   return h.bottom<b.top&&document.querySelector('#hud [data-r="gold"]')!==null;
- })(),'HUD 在上方 5%~15%，内容框从 47% 起');
+   return h.top>=b.bottom-1&&h.bottom<=window.innerHeight+1&&document.querySelector('#hud [data-r="gold"]')!==null&&
+     document.querySelector('#hud').className.indexOf('capbar')>=0;
+ })(),'船长舱条钉在屏幕底部（90.6% 起），内容框在其上方结束；金币常驻底条第二行');
  add('AY1 · 入狱/出狱收净遭遇态，不再卡空白地牢',(()=>{
    return imprison.toString().indexOf('S.encounter=null')>=0&&
      release.toString().indexOf('S.encounter=null')>=0&&
@@ -893,7 +895,7 @@ add('W3 · 全场最大单位毛利远超军粮开销',(()=>{let gain=0;
      ransom.toString().indexOf('friendRansomDay')<0&&
      makeDefaultState.toString().indexOf('friendRansomDay')<0&&
      renderJail.toString().indexOf('每人每日')<0&&
-     renderJail.toString().indexOf('朋友赎')<0&&
+     renderJail.toString().indexOf("'friend'")<0&&
      CFG.FRIEND_DISCOUNT<1&&friendRansom(100)<ransomCost(100);
  })(),'自赎金币销毁；捞人改到好友列表');
  /* ===== V50 好友列表巡检 ===== */
@@ -1298,7 +1300,7 @@ add('W3 · 全场最大单位毛利远超军粮开销',(()=>{let gain=0;
  add('BF8 · 组队上限 5 人 +「船员编制」消歧',CFG.ALLY_MAX===4&&inviteFriend.toString().indexOf('队伍已满')>=0&&
    renderLobby.toString().indexOf('队伍已满')>=0&&showInvite.toString().indexOf('ALLIY')<0&&
    showInvite.toString().indexOf('CFG.ALLY_MAX')>=0&&crewTable().indexOf('船员编制')>=0&&
-   document.querySelector('#hudSub').textContent.indexOf('船员编制')>=0,'含队长共 '+(CFG.ALLY_MAX+1)+' 人');
+   document.querySelector('#hud [data-r="crew"]')!==null&&document.querySelector('#hud [data-r="cap"]')!==null,'含队长共 '+(CFG.ALLY_MAX+1)+' 人');
  add('BF9 · 改名 / 真人昵称统一 HTML 转义',typeof esc==='function'&&unitTitle.toString().indexOf('esc(')>=0&&
    renderLobby.toString().indexOf('esc(f.name)')>=0&&showLog.toString().indexOf('esc(x.t)')>=0&&
    esc('<b>')==='&lt;b&gt;','名字只影响称呼，不破坏布局');
@@ -1946,17 +1948,17 @@ add('W3 · 全场最大单位毛利远超军粮开销',(()=>{let gain=0;
     S=bak;return ok;})(),
    'T6：人数 ceil(30×1.16)=35、买路钱 320 金');
 /* ===== v66 船长舱账户名 + 好友交谈 / 船长打劫巡检 ===== */
- add('CX1 · 船长舱显示当前登录船长名（HUD 与明细窗）',(()=>{
+ add('CX1 · 船长舱明细窗显示当前登录船长名（底条不再重复账号）',(()=>{
    const bakA=ACTIVE;let ok=false;
    try{
     ACTIVE='海狼杰克';render();
-    const el=document.querySelector('#hud [data-r="acct"]'),a=el?el.textContent:'';
+    const oldAcct=document.querySelector('#hud [data-r="acct"]');
     showHud();const t=$('modalBody').textContent;closeModal();
-    ok=a==='海狼杰克'&&t.indexOf('船长舱 · 海狼杰克')>=0&&
+    ok=!oldAcct&&t.indexOf('船长舱 · 海狼杰克')>=0&&
       showHud.toString().indexOf("ACTIVE||'未登船'")>=0&&renderRes.toString().indexOf('acct:ACTIVE')>=0;
    }catch(e){ok=false;}
    ACTIVE=bakA;try{render();}catch(e){}return ok;})(),
-   'HUD 标题与船长舱明细标题均显示登录账号名');
+   '登录名写在船长舱明细标题（退出登录同排）；底条船长舱只放战力四项与资源');
  add('CX2 · 好友列表在线好友都有「交谈」，与组队「申请」同尺寸；弹窗为申请交谈（打招呼 / 打劫）',(()=>{
    const bak=S;let ok=false;
    try{
@@ -2192,16 +2194,18 @@ add('W3 · 全场最大单位毛利远超军粮开销',(()=>{let gain=0;
    }catch(e){ok=false;}
    S=bak;try{save();render();if(typeof go==='function')go(S.page);}catch(e){}return ok;})(),
    '新建 1 人队 → 港口出航自动散队按单人 1 船出航；邀请第 5 名队友被拒（上限 4 队友 + 队长）');
- add('BZ1 · 铜徽 7 枚重排：末尾「街」、动态均分、窄屏不重叠',(()=>{
+ add('BZ1 · 铜徽 7 枚重排：末尾「街」、右侧一列等距（短屏收紧到 6px）、不压左侧面板且不重叠',(()=>{
    const src=layoutCopper.toString(),fw=fitWrap.toString();
-   const tops=[];for(let i=0;i<COPPER.length;i++){const b=$('cop'+i);if(!b)return false;tops.push(parseFloat(b.style.top));}
-   const refCop=Math.max(30,Math.min(390*0.113,844*0.078)),refGap=(844*0.73-7*(refCop+15))/6;
+   const tops=[],rects=[];
+   for(let i=0;i<COPPER.length;i++){const b=$('cop'+i);if(!b)return false;tops.push(parseFloat(b.style.top));rects.push(b.getBoundingClientRect());}
    const step=tops.length>1?tops[1]-tops[0]:0;
+   const noOverlap=rects.every((r,i)=>i===0||r.top>=rects[i-1].bottom-1);
+   const rightCol=rects.every(r=>r.left>=window.innerWidth*0.82&&r.right<=window.innerWidth+1);
    return COPPER.length===7&&COPPER[6][0]==='街'&&COPPER[6][1]==='street'&&
      document.querySelectorAll('#copper .hot').length===7&&
-     typeof COPPER_CY==='undefined'&&src.indexOf('vh*0.73')>=0&&fw.indexOf('vh*0.078')>=0&&
-     refGap>20&&tops.every(t=>isFinite(t))&&step>0&&tops[6]-tops[0]>0;
- })(),'7 枚等距分布在 10.8%–83.8% 区间，宽屏圆径加高度上限');
+     typeof COPPER_CY==='undefined'&&src.indexOf('vh*0.112')>=0&&src.indexOf('vh*0.86')>=0&&fw.indexOf('vh*0.078')>=0&&
+     tops.every(t=>isFinite(t))&&step>0&&tops[6]-tops[0]>0&&noOverlap&&rightCol;
+ })(),'7 枚从 11.2% 起贴在右侧一列（圆 40–49px + 标签，间距 4–6px），短屏自动收紧但不重叠');
  add('BZ2 · V69 存档字段与脏值自检：背包 60 上限、店铺 20 条、统计补 0',(()=>{
    const st=makeDefaultState();
    const okDef=Array.isArray(st.bag)&&st.shop===null&&st.stats.shopSales===0&&st.stats.bought===0&&
@@ -2439,22 +2443,23 @@ add('DI1 · 好友列表禁用「交谈」（异地不可交谈）为中性灰�
    }catch(e){}
    return !!(srcOk&&disOk&&enOk);
  })(),'异地不可交谈的「交谈」键为中性灰（通道差小、不进红），同港「交谈」「申请」用统一 ibtn 样式');
-add('DH1 · 船长名旁「退出登录」小标签：点它直接离船回门面，不弹船长舱明细',(()=>{
-   const hud=document.getElementById('hud'),ht=document.getElementById('hudTitle');if(!hud||!ht)return false;
-   const tag=ht.querySelector('.lgtag[data-act="logout"]'),acct=ht.querySelector('[data-r="acct"]');
-   const label=tag?tag.textContent.trim():'';
-   const act=tag&&typeof findAct==='function'?findAct(tag):null;
-   const more=document.querySelector('#hudSub .hudMore');
+add('DH1 · 船长舱明细标题旁「退出登录」小标签：点它直接离船回门面并关掉明细窗',(()=>{
    const ls=logout.toString();
-   const srcOk=ls.indexOf('save()')>=0&&ls.indexOf('showGate(\'login\'')>=0&&ls.indexOf('closeModal()')>=0&&
+   const srcOk=ls.indexOf('save()')>=0&&ls.indexOf("showGate('login'")>=0&&ls.indexOf('closeModal()')>=0&&
      ls.indexOf('ACCT.rem&&ACCT.rem.n===keep')>=0;
-   /* 真点一次标签：走 logout 离船回门面（不打开明细弹窗），原档保留、记住令牌撤销，随后恢复现场 */
+   /* 真点一次标题栏标签：走 logout 离船回门面、明细窗关闭，原档保留、记住令牌撤销，随后恢复现场 */
    const bakA=ACTIVE,bakS=S,bakRem=ACCT.rem,gwas=document.getElementById('gate').className==='on';
-   let clicked=false,gateOn=false,loggedOut=false,modalNo=false,kept=false;
+   let clicked=false,gateOn=false,loggedOut=false,modalNo=false,kept=false,tagOk=false,label='';
    try{
      ACTIVE='巡检离船';S=makeDefaultState();hideGate();go('port');render();
      const k=saveKeyOf('巡检离船');localStorage.setItem(k,JSON.stringify(S));ACCT.rem={n:'巡检离船'};
-     const el=ht.querySelector('.lgtag');if(el){el.click();clicked=true;}
+     showHud();
+     const ht=$('modalBody').querySelector('.fh'),tag=ht?ht.querySelector('.lgtag[data-act="logout"]'):null;
+     const act=tag&&typeof findAct==='function'?findAct(tag):null;
+     label=tag?tag.textContent.trim():'';
+     tagOk=!!(tag&&ht.children.length===1&&ht.children[0]===tag&&label==='退出登录'&&
+       act&&act.getAttribute('data-act')==='logout'&&$('modal').className.indexOf('on')>=0);
+     if(tag){tag.click();clicked=true;}
      gateOn=document.getElementById('gate').className==='on';
      loggedOut=ACTIVE===null;
      modalNo=document.getElementById('modal').className.indexOf('on')<0;
@@ -2466,10 +2471,8 @@ add('DH1 · 船长名旁「退出登录」小标签：点它直接离船回门�
      if(bakA){ACTIVE=bakA;S=bakS;if(gwas)showGate('login','');else hideGate();render();}
      else{ACTIVE=null;S=makeDefaultState();showGate('login','');}
    }catch(e){}
-   return !!(tag&&acct&&ht.children.length===2&&ht.children[1]===tag&&label==='退出登录'&&
-     act&&act.getAttribute('data-act')==='logout'&&more&&more.textContent.trim()==='明细 ›'&&
-     srcOk&&clicked&&gateOn&&loggedOut&&modalNo&&kept);
- })(),'HUD 名字右侧小标签「退出登录」一键走 logout 封存回门面；「明细 ›」移至 HUD 底行右角');
+   return !!(tagOk&&srcOk&&clicked&&gateOn&&loggedOut&&modalNo&&kept);
+ })(),'退出登录移至船长舱明细标题右侧；点它封存原档、撤销记住令牌并直接回门面；底条点开只出明细');
  add('DJ1 · V77 航行强制战斗卡分类：海盗小艇/缉盗舰/悬赏猎人/起杀心海盗/拦路海军为强制，商队/相遇/未起杀心海盗与普通奇遇不强制，卡面带倒计时',(()=>{
    const bak=S;let ok=false;
    try{
@@ -2517,7 +2520,7 @@ add('DH1 · 船长名旁「退出登录」小标签：点它直接离船回门�
      go('voyage');armVoyage();render();
      const v=S.voyage;
      const frozen=!!v.holdT&&!!v.fight&&v.fight.i===0&&v.fight.left>29000&&
-       document.querySelector('#page-voyage .fh').textContent.indexOf('暂停')>=0&&
+       document.querySelector('#page-voyage .v5tag').textContent.indexOf('航程暂停')>=0&&
        !!document.getElementById('evCd')&&document.getElementById('evCd').textContent.indexOf('自动')>=0&&
        !!_fcdTimer&&!!_fcdTick;
      const beforeAt=v.at;
@@ -2752,7 +2755,7 @@ add('DK1 · V78：牌面倍率=实际战力（高配/小编制传奇舰长都贴
  })(),'战斗页展示「坐镇预估」；结算挂 plunder/seize 并写日志');
  add('V81-1 · 新号零起点：0 金 / 只有船长 / 单桅船 / 24 粮，门面与 HUD 文案一致',(()=>{
    const st=makeDefaultState();
-   const hud=document.querySelector('#hudGold b[data-r="gold"]');
+   const hud=document.querySelector('#hud .resline [data-r="gold"]');
    return st.gold===0&&st.crew.length===1&&st.crew[0].captain===true&&st.ship.id==='sloop'&&st.cargo['粮食']===24&&
      (st.friends||[]).length>0&&st.demoMode===true&&
      showGate.toString().indexOf('新船长白手起家')>=0&&showGate.toString().indexOf('金币 0')>=0&&showGate.toString().indexOf('金币 600')<0&&

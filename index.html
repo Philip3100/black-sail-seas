@@ -26,14 +26,14 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #bgfill{display:none}
 .scene{position:absolute;top:0;right:0;bottom:0;left:0;display:none}
 .scene.active{display:block}
-.scene-port{background:url("./port_bg.webp?v=90") center top / cover no-repeat,radial-gradient(ellipse at 50% 10%,rgba(217,166,75,.12),transparent 60%),linear-gradient(180deg,#14343c 0%,#0b2027 40%,#07141a 100%)}
-.scene-market{background:url("./market_bg.webp?v=90") center top / cover no-repeat,linear-gradient(180deg,#16323b,#0b2027)}
-.scene-voyage{background:url("./voyage_bg.webp?v=90") center top / cover no-repeat,linear-gradient(180deg,#102c38,#08171d)}
-.scene-battle{background:url("./battle_bg.webp?v=90") center top / cover no-repeat,linear-gradient(180deg,#1f2730,#091116)}
-.scene-lobby{background:url("./lobby_bg.webp?v=90") center top / cover no-repeat,linear-gradient(180deg,#15333e,#0b1e24)}
-.scene-dock{background:url("./dock_bg.webp?v=90") center top / cover no-repeat,linear-gradient(180deg,#13303a,#0a1c22)}
-.scene-tavern{background:url("./tavern_bg.webp?v=90") center top / cover no-repeat,linear-gradient(180deg,#282420,#0e191e)}
-.scene-jail{background:url("./jail_bg.webp?v=90") center top / cover no-repeat,linear-gradient(180deg,#1a1817,#050708)}
+.scene-port{background:url("./port_bg.webp?v=95") center top / cover no-repeat,radial-gradient(ellipse at 50% 10%,rgba(217,166,75,.12),transparent 60%),linear-gradient(180deg,#14343c 0%,#0b2027 40%,#07141a 100%)}
+.scene-market{background:url("./market_bg.webp?v=95") center top / cover no-repeat,linear-gradient(180deg,#16323b,#0b2027)}
+.scene-voyage{background:url("./voyage_bg.webp?v=95") center top / cover no-repeat,linear-gradient(180deg,#102c38,#08171d)}
+.scene-battle{background:url("./battle_bg.webp?v=95") center top / cover no-repeat,linear-gradient(180deg,#1f2730,#091116)}
+.scene-lobby{background:url("./lobby_bg.webp?v=95") center top / cover no-repeat,linear-gradient(180deg,#15333e,#0b1e24)}
+.scene-dock{background:url("./dock_bg.webp?v=95") center top / cover no-repeat,linear-gradient(180deg,#13303a,#0a1c22)}
+.scene-tavern{background:url("./tavern_bg.webp?v=95") center top / cover no-repeat,linear-gradient(180deg,#282420,#0e191e)}
+.scene-jail{background:url("./jail_bg.webp?v=95") center top / cover no-repeat,linear-gradient(180deg,#1a1817,#050708)}
 /* 贴图内框：DOM 内容按贴图里画好的空白面板框对位，竖向排列 */
 .frame{position:absolute;overflow:hidden}
 .f-art{left:2.176%;top:5.061%;width:80.6%;height:41%}
@@ -71,8 +71,8 @@ body.jailmode .hot{opacity:.28;pointer-events:none}
 #resbar b{color:var(--goldl);font-weight:600}
 /* 顶部铭牌：不随贴图写死的港名走，加盖一层统一的金属牌 */
 #sceneName{position:absolute;left:20.9%;top:0.5%;width:58.2%;height:4.25%;z-index:7;
- display:flex;align-items:center;justify-content:center;gap:7px;
- font-size:calc(12.5px*var(--ui));letter-spacing:3px;color:var(--goldl);
+ display:flex;align-items:center;justify-content:center;gap:5px;padding:0 5px;box-sizing:border-box;
+ font-size:calc(11.8px*var(--ui));letter-spacing:2px;color:var(--goldl);
  background:linear-gradient(180deg,rgba(18,48,58,.88) 0%,rgba(7,22,28,.90) 100%);
  border:1px solid rgba(217,166,75,.78);border-radius:4px;
  box-shadow:inset 0 0 0 1px rgba(217,166,75,.18),inset 0 1px 0 rgba(240,207,133,.2),0 2px 7px rgba(0,0,0,.55);
@@ -428,7 +428,7 @@ body.jailmode #backPort{opacity:.3;pointer-events:none}
 /* ===== V37 · 兵力名册页：甲板船员贴画铺满画框，名册板半透明浮在贴画内 ===== */
 #modal.roster{right:0;z-index:6;padding:3% 18% 6% 3%;align-items:flex-end;pointer-events:none;
  background:linear-gradient(180deg,rgba(3,10,13,.10),rgba(3,10,13,.42)),
-  url("./roster_bg.webp?v=90") center top / cover no-repeat}
+  url("./roster_bg.webp?v=95") center top / cover no-repeat}
 #modal.roster #modalBox{pointer-events:auto;max-height:82%;
  background:linear-gradient(180deg,rgba(14,36,44,.76),rgba(9,26,33,.84));
  box-shadow:0 14px 42px rgba(0,0,0,.7),inset 0 0 0 1px rgba(240,207,133,.14),
@@ -473,7 +473,7 @@ body.paneOpen .frame.f-big .fh,body.paneOpen .frame.f-big .fl{opacity:.08}
 #gate{position:absolute;top:0;right:0;bottom:0;left:0;z-index:100;display:none;
  overflow-y:auto;-webkit-overflow-scrolling:touch;
  background:linear-gradient(180deg,rgba(4,12,16,.58) 0%,rgba(4,12,16,.74) 100%),
-  url("./port_bg.webp?v=90") center top / cover no-repeat,#07141a;
+  url("./port_bg.webp?v=95") center top / cover no-repeat,#07141a;
  padding:calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
  align-items:center;justify-content:center}
 #gate.on{display:flex}
@@ -540,6 +540,174 @@ body.paneOpen .frame.f-big .fh,body.paneOpen .frame.f-big .fl{opacity:.08}
 #bagBtn #bagN{position:absolute;right:-1px;top:-2px;min-width:15px;height:15px;line-height:14px;padding:0 3px;border-radius:8px;
  background:#123039;border:1px solid var(--gold);color:var(--goldl);font-family:inherit;font-size:10px;font-weight:600;text-align:center}
 body.jailmode #bagBtn,body.gated #bagBtn{display:none}
+
+/* ===== V95 · 美术版式：新底图（纯插画） + 底部合并船长舱条 + 框内事件/战斗/地牢/港口 ===== */
+#footbar{display:none}
+.pill{position:absolute;padding:3px 10px;border-radius:999px;background:rgba(7,16,27,.82);border:1px solid rgba(214,175,96,.45);
+ color:#f0d9a4;font-size:calc(10.3px*var(--ui));line-height:1.45;white-space:nowrap;z-index:7;display:none;pointer-events:none;text-shadow:0 1px 2px #000}
+.pill.teal{border-color:rgba(102,205,190,.5);color:#c9f2ea}
+.pill.on{display:block}
+#voyPill,#batPill{left:4.4%;top:6.4%}
+#batPill{top:6.0%}
+/* 底部合并船长舱条（原右上悬浮小卡并入：战力四项带细条 + 资源一行） */
+#hud.capbar{position:absolute;left:3.2%;right:3.2%;top:90.6%;height:8.8%;width:auto;z-index:14;cursor:pointer;
+ display:flex;flex-direction:column;justify-content:center;gap:4px;padding:4px 9px 5px;
+ background:linear-gradient(180deg,rgba(11,30,43,.97),rgba(6,16,26,.98));
+ border:1px solid rgba(214,175,96,.85);border-radius:7px;
+ box-shadow:0 2px 8px rgba(0,0,0,.55),inset 0 1px 0 rgba(240,207,133,.15);
+ -webkit-tap-highlight-color:transparent}
+#hud.capbar:active{transform:scale(.985);filter:brightness(1.08)}
+.capbar .cb1row{display:flex;gap:8px}
+.capbar .cb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.capbar .cb .top{display:flex;justify-content:space-between;align-items:baseline;gap:2px;white-space:nowrap;line-height:1.1;overflow:hidden}
+.capbar .cb .top span{font-size:calc(8.8px*var(--ui));color:#9fb9be;letter-spacing:.2px}
+.capbar .cb .top b{font-size:calc(11.5px*var(--ui));color:#ffe9b8;font-weight:700}
+.capbar .cb i{display:block;height:3px;border-radius:2px;background:rgba(120,160,170,.2);overflow:hidden;position:relative}
+.capbar .cb i::after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--v,70%);border-radius:2px;background:linear-gradient(90deg,#2f8d86,#8fe0c8)}
+.capbar .cb.warn i::after{background:linear-gradient(90deg,#9c4335,#ffb9a6)}
+.capbar .cb.warn .top b{color:#ffb9a6}
+.capbar .resline{display:flex;justify-content:space-between;align-items:center;gap:2px;white-space:nowrap;
+ border-top:1px solid rgba(214,175,96,.22);padding-top:3px;font-size:calc(9.2px*var(--ui));color:#9fb9be;line-height:1}
+.capbar .resline b{color:#ffe9b8;font-weight:600}
+@media(max-width:345px){.capbar .cb .top span{font-size:calc(8.2px*var(--ui))}.capbar .cb .top b{font-size:calc(10.2px*var(--ui))}
+ .capbar .resline{font-size:calc(8.4px*var(--ui));gap:1px}#hud.capbar{padding:4px 7px 5px}}
+/* 背包键：固定在右上角小圆键，不再跟着旧悬浮卡排队 */
+#bagBtn{right:3.2%;top:1.1%;width:30px;height:30px}
+#bagBtn svg{width:24px;height:24px}
+#bagBtn #bagN{min-width:14px;height:14px;line-height:13px;font-size:9px}
+/* 底栏大按钮统一上移，给船长舱条让位（原 77.4 / 86.4） */
+.f-btn{height:6.2%}
+.f-btn0{top:76.6%}.f-btn1{top:83.4%}
+.f-btn.solo,.f-btn0.solo,.f-btn1.solo{top:80.2%;height:6.6%}
+.f-btn .ibtn{font-size:calc(13px*var(--ui));letter-spacing:1.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding:0 8px}
+/* 中间大金框：框内词条字号 / 标签 / 选项按钮（按钮文字自动换行，绝不溢出框） */
+.v5tag{font-size:calc(9.5px*var(--ui));letter-spacing:.8px;color:#7fd6c8;line-height:1.32;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v5tag b{font-weight:600}.v5tag b.ok{color:#8fe0b4}.v5tag b.bad{color:#ff9a9a}.v5tag b.warn{color:#f0cf85}
+.v5tag em.tag{font-style:normal;margin:0 0 0 4px;padding:0 5px;font-size:calc(9px*var(--ui));vertical-align:1px}
+.v5h3{font-family:inherit;font-size:calc(19px*var(--ui));letter-spacing:1px;color:#f7e2b0;font-weight:600;line-height:1.2;margin:0 0 2px;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v5h3 small{font-size:calc(10px*var(--ui));color:var(--txt2);font-weight:400;letter-spacing:0;margin-left:3px}
+.v5d{font-size:calc(11.6px*var(--ui));line-height:1.5;color:#cfdedd;margin:0;overflow-wrap:anywhere}
+.v5hint{font-size:calc(10px*var(--ui));line-height:1.36;color:#d9b079;margin-top:3px}
+.v5hint.bad{color:#ffb0a8}
+.v5hint.ok{color:#8fe0b4}
+.v5hint b{font-weight:600}
+.v5opts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:stretch;justify-content:flex-start}
+.v5opts .ibtn{flex:1 1 auto;min-width:0;min-height:calc(31px*var(--ui));padding:calc(4px*var(--ui)) calc(8px*var(--ui));
+ font-size:calc(12px*var(--ui));line-height:1.18;letter-spacing:.3px;white-space:normal;word-break:break-word;overflow-wrap:anywhere;
+ text-align:center;color:#f2fbf9;text-shadow:0 1px 2px #000;border:1px solid #d3af69;border-radius:7px;
+ background:linear-gradient(180deg,#2a7f79 0%,#1b605e 55%,#134b4a 100%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 4px rgba(0,0,0,.35)}
+.v5opts .ibtn:disabled{opacity:.42}
+.v5opts b.bad,.v5opts b.warn{flex:1 1 auto;min-width:0;font-size:calc(10.5px*var(--ui));display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;padding:4px 2px}
+/* 航行 / 战斗 / 地牢 三屏共用同一位置的中间金框（更窄更低，与预览一致） */
+.scene-voyage .f-big,.scene-battle .f-big,.scene-jail .f-big{left:4.4%;width:86.6%;padding:8px 12px 7px;
+ display:flex;flex-direction:column;overflow:hidden;border-radius:8px}
+.scene-voyage .f-big{top:52.6%;height:22.6%}
+.scene-voyage.mode-pick .f-big{top:33.2%;height:44.8%}
+.scene-voyage.mode-gate .f-big,.scene-voyage.mode-mate .f-big{top:40.2%;height:37.8%}
+.scene-battle.mode-report .f-big{top:40.4%;height:34.8%}
+.scene-battle .f-big{top:47.2%;height:28%}
+.scene-jail .f-big{top:52.4%;height:22.4%}
+.scene-voyage .f-big > .fl,.scene-battle .f-big > .fl,.scene-jail .f-big > .fl{flex:1 1 auto;min-height:0;max-height:none;
+ display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scene-voyage .f-big > .fl::-webkit-scrollbar,.scene-battle .f-big > .fl::-webkit-scrollbar,.scene-jail .f-big > .fl::-webkit-scrollbar{display:none}
+.scene-voyage .f-big > .fl > .fb.evb{background:none;padding:0;margin-top:5px;border-radius:0}
+/* 金框内条目一律不压缩：内容超过框高时只在 .fl 内滚动，绝不把标题 / 标签挤扁 */
+.scene-voyage .f-big > .fl > *,.scene-battle .f-big > .fl > *,.scene-jail .f-big > .fl > *{flex:0 0 auto}
+/* 战斗：双方战力条 */
+.v5power{display:flex;align-items:center;gap:8px;margin:2px 0 1px}
+.v5power .side{flex:1;min-width:0}
+.v5power .side .lb{font-size:calc(10px*var(--ui));color:#cfe6e1;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v5power .side .lb b{color:#ffe9b8;font-weight:600}
+.v5power .side.bad .lb{color:#f0cfc4}.v5power .side.bad .lb b{color:#ffb9a6}
+.v5power .side .bar{height:5px;border-radius:3px;background:#12303c;margin-top:2px;overflow:hidden}
+.v5power .side .bar i{display:block;height:100%;background:linear-gradient(90deg,#3aa896,#8fe0c8)}
+.v5power .side.bad .bar{background:#301b1b}
+.v5power .side.bad .bar i{background:linear-gradient(90deg,#b05a45,#e79b82)}
+.v5power .vs{flex:0 0 auto;font-size:calc(11px*var(--ui));color:#f0cf85;font-weight:600}
+/* 地牢：左侧牢墙热区 + 好友捞提示 + 刑期主信息 */
+#jailTunnel{position:absolute;left:2.4%;top:34.2%;width:26.5%;height:17.4%;border-radius:12px;z-index:3;padding:0 2px;
+ border:2px dashed rgba(247,214,138,.88);background:radial-gradient(ellipse at 50% 50%,rgba(255,215,120,.17),rgba(255,215,120,.03) 70%);
+ display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;
+ box-shadow:0 0 22px rgba(255,207,110,.3),inset 0 0 18px rgba(255,207,110,.12);-webkit-tap-highlight-color:transparent}
+body.jailmode #jailTunnel{display:flex}
+#jailTunnel:active{filter:brightness(1.15)}
+#jailTunnel .t1{font-size:calc(11px*var(--ui));color:#ffe8b6;font-weight:600;text-shadow:0 1px 3px #000;white-space:nowrap}
+#jailTunnel .t2{font-size:calc(8.2px*var(--ui));color:#f3dfb4;text-shadow:0 1px 2px #000;text-align:center;line-height:1.5;white-space:nowrap}
+#jailHint{position:absolute;left:12.3%;width:75.4%;top:83.6%;height:5.6%;z-index:3;display:none;align-items:center;justify-content:center;
+ text-align:center;color:#f3dfb4;font-size:calc(10.6px*var(--ui));line-height:1.32;letter-spacing:.2px;text-shadow:0 1px 2px #000;
+ background:rgba(8,22,30,.6);border:1px dashed rgba(214,175,96,.55);border-radius:7px;padding:0 6px}
+body.jailmode #jailHint{display:flex}
+#jailHint span{color:#cfdedd;font-size:calc(9.4px*var(--ui))}
+.scene-jail .f-btn.solo,.scene-jail .f-btn0.solo{top:76.4%;height:6.4%;left:12.3%;width:75.4%}
+.scene-jail .v5tag{color:#f0cf85}
+.jh3{font-size:calc(19px*var(--ui));color:#f7e2b0;font-weight:600;letter-spacing:1px;line-height:1.2;margin:0 0 2px;white-space:nowrap;text-shadow:0 1px 2px #000}
+.jh3 b{font-size:calc(24px*var(--ui));color:#ffd98c;font-weight:700;margin:0 1px}
+.jh3 small{font-size:calc(10px*var(--ui));color:var(--txt2);font-weight:400}
+.jline{font-size:calc(10.4px*var(--ui));line-height:1.45;color:#f0d9a4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jline span+span{margin-left:10px}
+.jd{font-size:calc(10.2px*var(--ui));line-height:1.45;color:#cfdedd;margin-top:1px}
+.scene-jail .fl > .fn{font-size:calc(9.6px*var(--ui));color:var(--txt2);margin-top:3px;line-height:1.45}
+.scene-jail .fl > .irow{font-size:calc(9.8px*var(--ui));padding:2px 0;border-bottom-color:rgba(217,166,75,.14)}
+/* 港口：铜章改竖版稿深蓝圆章；左侧卡片区透明浮在插画上，两个大按钮并排 */
+.hot::before{background:radial-gradient(circle at 35% 30%,#2b5068 0%,#15304a 55%,#0b1d30 100%);
+ border:2px solid #d9b46b;box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 0 0 2px rgba(10,20,32,.9);color:#f8e6bd}
+.hot.on::before{background:radial-gradient(circle at 35% 30%,#356684 0%,#1a3e5c 55%,#0d2438 100%);
+ border-color:#f0cf85;box-shadow:0 0 14px 3px rgba(240,207,133,.55),0 2px 6px rgba(0,0,0,.65),inset 0 0 0 2px rgba(10,20,32,.9)}
+.hot::after{background:rgba(8,18,30,.88);border:1px solid rgba(219,183,112,.65);color:#f0d9a4;border-radius:3px}
+.scene-port .f-big{left:3.4%;top:42.2%;width:76%;height:39.4%;padding:0;background:none;border:0;box-shadow:none;display:flex;flex-direction:column}
+.scene-port .f-big .fh{flex:0 0 auto;font-size:calc(10.6px*var(--ui));margin-bottom:2px;padding-left:4px}
+.scene-port .fl{gap:calc(3px*var(--ui));overflow-y:auto;overflow-x:hidden}
+.scene-port .fl .pcard{background:linear-gradient(180deg,rgba(10,30,44,.86),rgba(6,18,28,.9));border-color:rgba(154,196,190,.45);margin-bottom:0;padding:calc(4px*var(--ui)) calc(7px*var(--ui))}
+.scene-port .fl .pcard .p1{font-size:calc(10.4px*var(--ui));line-height:1.3}
+.scene-port .fl .pcard .p2{font-size:calc(8.8px*var(--ui));line-height:1.42;margin-top:calc(1.5px*var(--ui))}
+.scene-port .fl .qcard .p2 em{font-size:calc(8.4px*var(--ui))}
+.scene-port .fl .qcard .p2.qrow{display:flex;align-items:center;gap:calc(4px*var(--ui))}
+.scene-port .fl .qcard .p2.qrow>span{flex:1;min-width:0}
+.scene-port .fl .qcard .p2.qrow .ibtn{flex:0 0 auto;margin-left:0;min-height:0;padding:calc(2px*var(--ui)) calc(6px*var(--ui));font-size:calc(8.4px*var(--ui));white-space:nowrap}
+.scene-port .f-btn{top:82.4%;height:5.4%;left:3.4%;width:36.4%}
+.scene-port .f-btn1{left:41.2%;width:38.2%}
+.scene-port .f-btn.solo{left:12.2%;width:63.6%;top:82.4%;height:5.4%}
+.scene-port .f-btn .ibtn{font-size:calc(11.2px*var(--ui));letter-spacing:.3px;padding:0 4px}
+/* 商业街：原悬浮小卡让出的上部空间给店铺面板 */
+#page-street .f-big{left:4.4%;width:91.2%;top:8.6%;bottom:23.8%}
+/* 船长舱明细（点底条展开）：摘要块沿用预览第 5 屏，下方保留逐项明细 */
+.fh .lgtag{margin-left:auto;flex:0 0 auto;font-family:inherit;cursor:pointer;letter-spacing:0;white-space:nowrap;color:#f0cf85;
+ background:rgba(217,166,75,.14);border:1px solid rgba(217,166,75,.7);border-radius:999px;font-size:calc(8px*var(--ui));
+ line-height:1;padding:calc(3px*var(--ui)) calc(6px*var(--ui));min-height:calc(17px*var(--ui));box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.fh .lgtag:active{transform:scale(.94);filter:brightness(1.25)}
+.cmbox{display:flex;flex-direction:column;gap:6px}
+.cmh{display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid rgba(214,175,96,.3);padding-bottom:4px}
+.cmh b{font-size:calc(16px*var(--ui));color:#f7e2b0;letter-spacing:1px}
+.cmh .cmtag{font-size:calc(8.5px*var(--ui));color:#7fd6c8;border:1px solid rgba(127,214,200,.4);border-radius:999px;padding:1px 6px;white-space:nowrap}
+.cmpw{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border-radius:7px;
+ background:linear-gradient(90deg,rgba(44,141,132,.3),rgba(44,141,132,.07));border:1px solid rgba(151,220,208,.4)}
+.cmpw .lb{font-size:calc(11px*var(--ui));color:#d6f1ea;line-height:1.4;min-width:0}
+.cmpw .lb b{display:block;font-size:calc(9.5px*var(--ui));color:#8fb8b3;font-weight:400;margin-top:2px}
+.cmpw .val{flex:0 0 auto}
+.cmpw .val b{font-size:calc(28px*var(--ui));color:#ffe9b8;font-weight:700;text-shadow:0 0 10px rgba(240,207,133,.45)}
+.cmsec{font-size:calc(9.2px*var(--ui));color:#7fd6c8;letter-spacing:1px;margin-top:2px}
+.cmgrid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.cmtile{background:rgba(9,23,35,.82);border:1px solid rgba(154,196,190,.32);border-radius:6px;padding:3px 4px 4px;min-width:0;overflow:hidden}
+.cmtile .tt{font-size:calc(9px*var(--ui));color:#9fb9be;white-space:nowrap}
+.cmtile .vv{font-size:calc(12.4px*var(--ui));color:#ffe9b8;font-weight:700;white-space:nowrap;line-height:1.35;overflow:hidden;text-overflow:ellipsis}
+.cmtile i{display:block;height:3px;border-radius:2px;background:rgba(120,160,170,.2);margin-top:2px;overflow:hidden;position:relative}
+.cmtile i::after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--v,70%);background:linear-gradient(90deg,#2f8d86,#8fe0c8)}
+.cmkv{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}
+.cmkv div{display:flex;justify-content:space-between;align-items:baseline;gap:5px;font-size:calc(9.8px*var(--ui));color:#9fb9be;
+ border-bottom:1px dashed rgba(154,196,190,.2);padding-bottom:2px;white-space:nowrap;min-width:0}
+.cmkv b{color:#f0d9a4;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.cmres{display:flex;flex-wrap:wrap;gap:4px 5px}
+.cmres span{font-size:calc(9.2px*var(--ui));color:#9fb9be;background:rgba(9,23,35,.78);border:1px solid rgba(154,196,190,.28);border-radius:4px;padding:2px 6px;white-space:nowrap}
+.cmres b{color:#ffe9b8;font-weight:600}
+.cmres em{font-style:normal;color:#7fd6c8}
+.cmrules{font-size:calc(9.2px*var(--ui));line-height:1.6;color:#a9c3c1;background:rgba(9,23,35,.6);border:1px solid rgba(154,196,190,.22);border-radius:6px;padding:5px 8px}
+.cmrules b{color:#f0d9a4;font-weight:600}
+.cmnote{font-size:calc(9.1px*var(--ui));line-height:1.6;color:#a9c3c1;border-top:1px dashed rgba(214,175,96,.3);padding-top:5px;margin-top:4px}
+.cmnote b{color:#ffe9b8}
+.cmsep{display:flex;align-items:center;gap:6px;margin:10px 0 2px;font-size:calc(9.5px*var(--ui));color:#7fd6c8;letter-spacing:1px}
+.cmsep::after{content:"";flex:1;height:1px;background:rgba(154,196,190,.25)}
+
 </style>
 </head>
 <body>
@@ -564,12 +732,14 @@ body.jailmode #bagBtn,body.gated #bagBtn{display:none}
  <div class="frame f-big" data-slot="big"></div>
  <div class="frame f-btn f-btn0" data-slot="btn0"></div>
  <div class="frame f-btn f-btn1" data-slot="btn1"></div>
+ <div id="voyPill" class="pill teal"></div>
 </div>
 <div class="scene scene-battle" id="page-battle">
  <div class="frame f-art" data-slot="art"></div>
  <div class="frame f-big" data-slot="big"></div>
  <div class="frame f-btn f-btn0" data-slot="btn0"></div>
  <div class="frame f-btn f-btn1" data-slot="btn1"></div>
+ <div id="batPill" class="pill teal"></div>
 </div>
 <div class="scene scene-lobby" id="page-lobby">
  <div class="frame f-art" data-slot="art"></div>
@@ -600,14 +770,20 @@ body.jailmode #bagBtn,body.gated #bagBtn{display:none}
  <div class="frame f-big" data-slot="big"></div>
  <div class="frame f-btn f-btn0" data-slot="btn0"></div>
  <div class="frame f-btn f-btn1" data-slot="btn1"></div>
+ <div id="jailTunnel" data-act="tunnel" role="button" aria-label="点墙挖隧道"></div>
+ <div id="jailHint"></div>
 </div>
  <div id="copper"></div>
  <div id="sceneName"></div>
  <div id="footbar"></div>
- <div id="hud" data-act="hud">
-  <div id="hudTitle"><span>⚓ <b data-r="acct">未登船</b></span><button type="button" class="lgtag" data-act="logout" title="退出登录" aria-label="退出登录">退出登录</button></div>
-  <div id="hudGold"><span class="coin">◉</span><b data-r="gold">0</b><em>金币</em></div>
-  <div id="hudSub"><span>现有兵力 <b data-r="crew">1</b></span><span>船员编制 <b data-r="cap">13</b></span><span>战力 <b data-r="power">1</b></span><span>体力 <b data-r="sta">100</b></span><span>粮食 <b data-r="food">24</b></span><span>士气 <b data-r="morale">70</b></span><span>耐久 <b data-r="dur">100/100</b></span><span class="hudMore">明细 ›</span></div>
+ <div id="hud" class="capbar" data-act="hud" role="button" tabindex="0" aria-label="船长舱明细">
+  <div class="cb1row">
+   <div class="cb"><div class="top"><span>⚔ 战力</span><b data-r="power">1</b></div><i id="cbPow"></i></div>
+   <div class="cb"><div class="top"><span>兵</span><b><span data-r="crew">1</span>/<span data-r="cap">13</span></b></div><i id="cbCrew"></i></div>
+   <div class="cb" id="cbMorCell"><div class="top"><span>士气</span><b data-r="morale">70</b></div><i id="cbMor"></i></div>
+   <div class="cb" id="cbDurCell"><div class="top"><span>耐久</span><b data-r="dur">100/100</b></div><i id="cbDur"></i></div>
+  </div>
+  <div class="resline"><span>金币 <b data-r="gold">0</b></span><span>粮食 <b data-r="food">24</b></span><span>体力 <b data-r="sta">100</b></span><span>声望 <b data-r="rep">120</b></span><span>悬赏 <b data-r="bounty">45</b></span><span>木材 <b data-r="wood">0</b></span></div>
  </div>
  <button id="bagBtn" data-act="bag" aria-label="航海背包" title="航海背包"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 7.2c1.9 2 8.1 2 10 0l1.7 3c3.4 1.9 5.3 5 5.3 8.7 0 5.4-4.7 8.9-12 8.9S4 24.3 4 18.9c0-3.7 1.9-6.8 5.3-8.7l1.7-3z" fill="#12323a" stroke="#D9A64B" stroke-width="1.7" stroke-linejoin="round"/><path d="M11.2 6.9h9.6M12.6 10.4c2.1 1.3 4.7 1.3 6.8 0" fill="none" stroke="#f0cf85" stroke-width="1.3" stroke-linecap="round"/><circle cx="16" cy="18.6" r="2.1" fill="#D9A64B"/></svg><b id="bagN">0</b></button>
  <div id="modal"><div id="modalBox"><div id="modalBody"></div>
@@ -1931,6 +2107,7 @@ function garrisonAbandon(){
  }
 }
 function renderGate(){
+ const vp=$('voyPill');if(vp)vp.className='pill';
  const g=S.gate;if(!g)return;
  const f=gateGarrison(),alt=detourPort(g.port,g.from);
  let h;
@@ -2667,25 +2844,21 @@ function fitWrap(){
   bp.style.width=(88*k)+'px';bp.style.height=(88*k)+'px';
   bp.style.fontSize=(30*k)+'px';
  }
- const f=$('bgfill');if(f)f.style.backgroundImage='url("./'+stageBg(S.page)+'?v=90")';
+ const f=$('bgfill');if(f)f.style.backgroundImage='url("./'+stageBg(S.page)+'?v=95")';
  layoutCopper();layoutBagBtn();
 }
 function layoutCopper(){
  const vh=window.innerHeight||document.documentElement.clientHeight||844;
  const cop=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cop'))||44;
- const hh=cop+15,n=COPPER.length;
+ const hh=cop+14,n=COPPER.length;
  if(n<2)return;
- const step=Math.max(0,(vh*0.73-n*hh)/(n-1));
- const top0=vh*0.108;
+ /* V95：竖版稿的右侧一列（圆章 + 小标签），从 11.2% 起等距排下；短屏放不下时收紧到最多 6px 间距 */
+ const top0=vh*0.112,need=n*hh+6*(n-1);
+ const span=Math.min(vh*0.86-top0,Math.max(vh*0.52,need));
+ const step=Math.max(0,(span-n*hh)/(n-1));
  for(let i=0;i<n;i++){const b=$('cop'+i);if(b)b.style.top=(top0+i*(hh+step)).toFixed(2)+'px';}
 }
-function layoutBagBtn(){
- const hud=$('hud'),bag=$('bagBtn'),w=$('wrap');if(!hud||!bag||!w)return;
- const hr=hud.getBoundingClientRect(),wr=w.getBoundingClientRect();if(!hr.width)return;
- bag.style.top=(hr.bottom-wr.top+4)+'px';
- bag.style.right=Math.max(0,wr.right-hr.right)+'px';
- document.documentElement.style.setProperty('--streetTop',(hr.bottom-wr.top+4+34+8).toFixed(1)+'px');
-}
+function layoutBagBtn(){/* V95：背包键固定在右上角小圆键，不再跟随旧悬浮小卡（小卡已并入底部船长舱条） */}
 
 /* ========== V43 状态互斥：在港 / 离港（流程态） ==========
    在港：port 有铜徽导航；market/voyage(选点)/dock/tavern/lobby 有左上圆章返回。
@@ -2723,7 +2896,7 @@ function go(p){
  renderPortPlate();
  const bp=$('backPort');if(bp)bp.style.display=(atPort()&&PORT_PAGES.indexOf(p)>=0)?'':'none';
  if(p==='port'){
-  $('page-port').style.background='url("./'+(PORT_BG[S.port]||'port_bg.webp')+'?v=90") center top / cover no-repeat,'+
+  $('page-port').style.background='url("./'+(PORT_BG[S.port]||'port_bg.webp')+'?v=95") center top / cover no-repeat,'+
    'radial-gradient(ellipse at 50% 10%,rgba(217,166,75,.12),transparent 60%),'+
    'linear-gradient(180deg,#14343c 0%,#0b2027 40%,#07141a 100%)';
  }
@@ -2735,17 +2908,23 @@ function go(p){
 /* ========== 资源栏（覆盖贴图底部死文字，动态数值） ========== */
 function renderRes(){
  const hold=Object.keys(S.cargo).reduce((a,g)=>a+S.cargo[g],0);
+ const n=aliveCount(S.crew),cap=crewCap();
+ const durR=Math.max(0,Math.min(1,S.ship.dur/Math.max(1,S.ship.maxdur)));
+ const mEff=moraleEff(),pw=Math.round(combatPower(selfSide(),0,'A'));
  const v={acct:ACTIVE||'未登船',gold:money(S.gold),wood:S.cargo['木材']||0,food:S.cargo['粮食']||0,sta:Math.floor(S.sta),
-  rep:S.rep,bounty:S.bounty,crew:aliveCount(S.crew),cap:crewCap(),
-  power:Math.round(combatPower(selfSide(),0,'A')),morale:S.morale,dur:S.ship.dur+'/'+S.ship.maxdur,cargo:hold+'/'+S.ship.hold,
+  rep:S.rep,bounty:S.bounty,crew:n,cap:cap,
+  power:pw,morale:S.morale,dur:S.ship.dur+'/'+S.ship.maxdur,cargo:hold+'/'+S.ship.hold,
   factor:shipFactorOf(S.ship).toFixed(2),moraltip:moraleTip(),
   cptip:'含士气 ×'+moraleMult().toFixed(2)+' · 船体系数 ×'+shipFactorOf(S.ship).toFixed(2),
-  durtip:'剩 '+Math.round(S.ship.dur/Math.max(1,S.ship.maxdur)*100)+'%'};
+  durtip:'剩 '+Math.round(durR*100)+'%'};
  const ns=document.querySelectorAll('[data-r]');
  for(let i=0;i<ns.length;i++){const k=ns[i].getAttribute('data-r');if(v[k]!==undefined)ns[i].textContent=v[k];}
- const mo=document.querySelector('#hudSub [data-r="morale"]');if(mo)mo.style.color=(moraleEff()<35)?'#ff9a8a':'';
+ /* V95 船长舱条：战力四项各带一条细进度（兵/士气/耐久越满越接近 100%，低于阈值转红） */
+ const bar=(id,p)=>{const e=$(id);if(e)e.style.setProperty('--v',Math.max(0,Math.min(100,Math.round(p*100)))+'%');};
+ bar('cbPow',pw/(pw+100));bar('cbCrew',n/Math.max(1,cap));bar('cbMor',mEff/100);bar('cbDur',durR);
+ const mc2=$('cbMorCell');if(mc2)mc2.classList.toggle('warn',mEff<35);
+ const dc=$('cbDurCell');if(dc)dc.classList.toggle('warn',durR<.5);
  const bn=$('bagN');if(bn){const bnN=(S.bag||[]).length;bn.textContent=bnN>99?'99+':String(bnN);bn.style.display=bnN?'':'none';}
- if(typeof layoutBagBtn==='function')layoutBagBtn();
 }
 function setSlot(slot,html){
  const ns=document.querySelectorAll('#page-'+S.page+' [data-slot="'+slot+'"]');
@@ -2787,7 +2966,12 @@ function restoreScroll(m){
 /* 顶部铭牌恒显示当前所在港，不随场景贴图里写死的「黑帆港」走 */
 function renderPortPlate(){
  const e=$('sceneName');if(!e)return;
- e.innerHTML=S.port+'<small>'+(S.page==='port'?dateLabel():(SCENES[S.page]?SCENES[S.page].name:''))+'</small>';
+ let h=S.port+'<small>'+dateLabel()+'</small>';
+ if(S.page==='voyage'&&S.voyage)h='航行·'+esc(S.voyage.from)+'→'+esc(S.voyage.to)+'<small>'+dateLabel()+'</small>';
+ else if(S.page==='battle')h='海上战斗·'+esc((S.encounter&&S.encounter.kind)||'待遭遇')+'<small>'+dateLabel()+'</small>';
+ else if(S.page==='jail')h='地牢·候审<small>'+dateLabel()+'</small>';
+ else if(S.page!=='port')h=S.port+'<small>'+esc(SCENES[S.page]?SCENES[S.page].name:'')+'</small>';
+ e.innerHTML=h;
 }
 function render(){const m=captureScroll();touchSta();tickRealDay();dailyState();tickFriends();tickGarrison();healWounds(0,false);
  renderPortPlate();renderRes();renderScene();if(_drawer)openDrawer(_drawer);
@@ -2854,8 +3038,8 @@ function portCards(){
    voyage / win 用 stats 计数与当日基准的差值（本地/云端/事件战一致），work/buy/sell 在对应动作处显式累加。 */
 const DAILY_POOL=[
  {key:'work',txt:'在后厨打工 %n 次',n:2,gold:60,rep:4},
- {key:'buy',txt:'在交易市场买入 %n 件货物',n:4,gold:70,rep:5},
- {key:'sell',txt:'在交易市场卖出 %n 件货物',n:4,gold:80,rep:6},
+ {key:'buy',txt:'市场买入 %n 件货',n:4,gold:70,rep:5},
+ {key:'sell',txt:'市场卖出 %n 件货',n:4,gold:80,rep:6},
  {key:'voyage',txt:'完成 %n 次航行抵港',n:2,gold:110,rep:8},
  {key:'win',txt:'打赢 %n 场战斗',n:1,gold:120,rep:10}
 ];
@@ -2873,9 +3057,9 @@ function tutorialCardHtml(){
  const b=S.begin;if(!b||b.done)return '';
  const cnt=(b.w?1:0)+(b.b?1:0)+(b.s?1:0);
  let h='<div class="pcard qcard"><div class="p1">🧭 首航任务 <em>'+cnt+'/3 · 完成奖励 100 金 + 声望 10</em></div>';
- h+='<div class="p2">'+(b.w?'✅':'①')+' 点右侧「酒」进月光酒馆 → 后厨打工 1 次（+'+CFG.WORK_GOLD+' 金 / −'+CFG.WORK_STA+' 体力）'+(b.w?' <em class="ok">已完成</em>':'')+'</div>';
- h+='<div class="p2">'+(b.b?'✅':'②')+' 点右侧「市」进交易市场 → 买 1 件货'+(b.b?' <em class="ok">已完成</em>':(S.gold<12?' <em class="warn">先完成第 ① 步攒本钱</em>':''))+'</div>';
- h+='<div class="p2">'+(b.s?'✅':'③')+' 点右侧「航」去另一港口 → 在当地市场卖出 1 件货'+(b.s?' <em class="ok">已完成</em>':'')+'</div></div>';
+ h+='<div class="p2">'+(b.w?'✅':'①')+' 点右侧「酒」→ 后厨打工 1 次（+'+CFG.WORK_GOLD+' 金 / −'+CFG.WORK_STA+' 体力）'+(b.w?' <em class="ok">已完成</em>':'')+'</div>';
+ h+='<div class="p2">'+(b.b?'✅':'②')+' 点右侧「市」→ 市场买 1 件货'+(b.b?' <em class="ok">已完成</em>':(S.gold<12?' <em class="warn">先做①攒本钱</em>':''))+'</div>';
+ h+='<div class="p2">'+(b.s?'✅':'③')+' 点右侧「航」→ 去另一港卖出 1 件货'+(b.s?' <em class="ok">已完成</em>':'')+'</div></div>';
  return h;
 }
 function dailyState(){
@@ -2911,7 +3095,7 @@ function dailyCardHtml(){
  let h='<div class="pcard qcard"><div class="p1">📋 每日委托 <em>'+dateLabel()+' · 每日 0 点刷新（全服同题）</em></div>';
  for(const d of defs){
   const cur=Math.min(d.n,dailyProgress(dc,d.key)),ok=cur>=d.n,got=!!dc.claim[d.key];
-  h+='<div class="p2">'+(got?'✔ ':(ok?'✅ ':'▫ '))+d.txt.replace('%n',d.n)+' · '+cur+'/'+d.n+' · 奖 '+d.gold+' 金 + 声望 '+d.rep+' '+(got?'<em class="ok">已领</em>':btn(ok?'领 取':'未完成','dailyClaim',d.key,!ok,'','ibtn'))+'</div>';
+  h+='<div class="p2 qrow"><span>'+(got?'✔ ':(ok?'✅ ':'▫ '))+d.txt.replace('%n',d.n)+' · '+cur+'/'+d.n+' · 奖 '+d.gold+' 金 + 声望 '+d.rep+'</span>'+(got?'<em class="ok">已领</em>':btn(ok?'领取':'未完成','dailyClaim',d.key,!ok,'','ibtn'))+'</div>';
  }
  h+='</div>';
  return h;
@@ -2976,7 +3160,7 @@ function renderPort(){
     '</div>';
  }
  if(!g){h+=tutorialCardHtml();h+=dailyCardHtml();}
- if(!g)h+=portCards();
+ /* V95：当前所在与各港目的地卡并入右侧「航」铜章（选目的地页），港口主面板只留驻守 / 首航任务 / 每日委托，免滑动 */
  h+='</div>';
  h+='<div class="kvs"><span class="kv">通缉 <b>'+S.bounty+'</b></span>'+
     '<span class="kv">声望 <b>'+S.rep+'</b></span>'+
@@ -3084,6 +3268,11 @@ function voyageWindow(){return Math.max(CFG.MIN_VOYAGE_SEC,VOYAGE_SEC);}
 function isFleetLeader(){return !S.lobby||S.lobby.view!=='mate';}
 function mateLocked(){return !!(CLOUD_MODE&&S&&S.mateView);}
 function renderVoyage(){
+ const vp=$('voyPill');if(vp)vp.className='pill';
+ /* V95：航行页三态共用一屏——航行中用小金框；选目的地 / 关隘 / 队员观战内容多，切回大框 */
+ const pg=$('page-voyage');
+ if(pg){pg.classList.remove('mode-pick','mode-gate','mode-mate');
+  if(S.mateView)pg.classList.add('mode-mate');else if(S.gate)pg.classList.add('mode-gate');else if(!S.voyage)pg.classList.add('mode-pick');}
  if(S.mateView)return renderMateView();
  if(S.gate)return renderGate();
  if(S.voyage)return renderSailing();
@@ -3248,77 +3437,84 @@ function eventCard(ev){
 function renderSailing(){
  const v=S.voyage,frozen=!!v.holdT,now=frozen?v.holdT:Date.now(),left=Math.max(0,Math.ceil((v.at-now)/1000));
  const total=Math.max(1,v.at-v.start),done=Math.min(1,Math.max(0,(now-v.start)/total));
- let cdBar='';
- if(!v.reveal){const ev0=voyageShownEvent(),fk0=ev0?forcedEvOpt(ev0):null;
-  if(fk0!==null){const f0=(v.fight&&v.fight.i===ev0.i)?v.fight:null;
-   const sec0=Math.ceil(fightCdRemain(f0||{left:CFG.VOYAGE_FIGHT_WAIT*1000,at:0})/1000);
-   cdBar='<div class="cdbar"><div class="fn bad" id="evCd">'+fightCdLabel('voyage',ev0,sec0)+'</div><div class="fn">⏸ 不处理不会抵港 · 到点默认处理</div></div>';}}
- let h='<div class="fh">航行 · '+v.from+'→'+v.to+'　剩余 '+left+' 秒'+(frozen?'　⏸暂停':'')+'</div>'+cdBar+'<div class="fl">';
- h+='<div class="vbar"><i style="width:'+(done*100).toFixed(1)+'%"></i></div>';
- h+='<div class="fn vsea">海况 '+WX[v.wx]+' · '+SEAS[v.sea]+' · 体力 '+Math.floor(S.sta)+' / 粮食 '+(S.cargo['粮食']||0)+' 份</div>';
- if(v.fleet>1||S.lobby)h+='<div class="fn vaux">⚑ '+(v.fleet||fleetSize(S.lobby))+' 船同行 · '+(isFleetLeader()?'由你（队长）拍板，全队只此一次决策；收益各船独立':'队员视角：决策权在队长')+'</div>';
- if((v.mates||[]).length)h+='<div class="fn ok vaux">⚓ 同航线船 '+(v.mates||[]).length+' 艘 · 同一海段且航程重叠，本航次必定相遇（优先于 NPC 事件）</div>';
- if((v.npcs||[]).length)h+='<div class="fn vaux">⚑ 航线 NPC '+(v.npcs||[]).length+' 位 · '+
-   (v.npcs||[]).map(p=>p.name).join(' / ')+'（非玩家）</div>';
+ const vp=$('voyPill');
+ if(vp){vp.className='pill teal on';vp.innerHTML='⏳ 剩余 '+left+' 秒　·　航速 ×1'+(frozen?'　·　⏸ 停':'');}
+ let h='<div class="fl">';
  if(v.reveal){
-  h+='<div class="fh evh">⚓ 结果</div><div class="fn">'+v.reveal+'</div>';
-  h+='<div class="fn">⏸ 航程暂停中：确认后从剩余 '+left+' 秒继续</div>';
+  h+='<div class="v5tag">⚓ 结果</div><div class="v5d">'+v.reveal+'</div>';
+  h+='<div class="v5hint">⏸ 航程暂停中：确认后从剩余 '+left+' 秒继续</div>';
   if(isFleetLeader())h+='<div class="fb evb">'+btn('继续航行','evAck')+'</div>';
-  else h+='<div class="fn ok">⏳ 等待队长确认结果…</div>';
+  else h+='<div class="v5hint ok">⏳ 等待队长确认结果…</div>';
  }else{
   const ev=voyageShownEvent();
   if(ev){
-   const c=eventCard(ev);
-   h+='<div class="fh evh">⚓ '+c.title+'</div><div class="fn">'+c.desc+'</div>';
-   if(isFleetLeader()){h+='<div class="fb evb">';
+   const c=eventCard(ev),fk=forcedEvOpt(ev);
+   const evNo=Math.max(1,(v.events||[]).indexOf(ev)+1);
+   h+='<div class="v5tag">⚓ 海上事件 · 第 '+evNo+' 件'+(frozen?' · ⏸ 航程暂停':'')+'</div>';
+   h+='<div class="v5h3">'+c.title+'</div>';
+   h+='<div class="v5d">'+c.desc+'</div>';
+   if(isFleetLeader()){
+    h+='<div class="fb evb v5opts">';
     for(const o of c.opts)h+=btn(o.t,'vevent',o.v,!!o.dis);
-    h+='</div>';}
-   else h+='<div class="fn ok">⏳ 等待队长处理这起船队事件…</div>';
+    h+='</div>';
+    if(fk!==null){const f0=(v.fight&&v.fight.i===ev.i)?v.fight:null;
+     const sec0=Math.ceil(fightCdRemain(f0||{left:CFG.VOYAGE_FIGHT_WAIT*1000,at:0})/1000);
+     h+='<div class="v5hint bad" id="evCd">'+fightCdLabel('voyage',ev,sec0)+'</div>';}
+   }else h+='<div class="v5hint ok">⏳ 等待队长处理这起船队事件…</div>';
   }else{
-   h+='<div class="fn ok">⏳ 海面平静，船仍在走 · 剩余 '+left+' 秒（航行钟每秒推进）</div>';
+   h+='<div class="v5tag">⛵ 航程中</div><div class="v5h3">海面平静</div>';
+   h+='<div class="v5d">⏳ 海面平静，船仍在走 · 剩余 '+left+' 秒（航行钟每秒推进）</div>';
+   h+='<div class="vbar" style="margin:5px 0 4px"><i style="width:'+(done*100).toFixed(1)+'%"></i></div>';
+   h+='<div class="v5hint">海况 '+WX[v.wx]+' · '+SEAS[v.sea]+' · 体力 '+Math.floor(S.sta)+' / 粮食 '+(S.cargo['粮食']||0)+' 份</div>';
+   if(v.fleet>1||S.lobby)h+='<div class="v5hint">⚑ '+(v.fleet||fleetSize(S.lobby))+' 船同行 · '+(isFleetLeader()?'由你（队长）拍板，全队只此一次决策；收益各船独立':'队员视角：决策权在队长')+'</div>';
+   if((v.mates||[]).length)h+='<div class="v5hint ok">⚓ 同航线船 '+(v.mates||[]).length+' 艘 · 同一海段且航程重叠，本航次必定相遇（优先于 NPC 事件）</div>';
+   if((v.npcs||[]).length)h+='<div class="v5hint">⚑ 航线 NPC '+(v.npcs||[]).length+' 位 · '+(v.npcs||[]).map(p=>p.name).join(' / ')+'（非玩家）</div>';
   }
  }
  h+='</div>';
  setSlot('art','');setSlot('big',h);
- setSlot('btn0',btn('各港行情（传闻）','intel'));
- setSlot('btn1','');
+ setSlot('btn0',btn('📜 各港行情（传闻）','intel'));
+ setSlot('btn1',btn('⚓ 船长舱明细','hud'));
 }
 function renderBattle(){
  const e=S.encounter;
- const bcdBar=(e&&!S.lastReport)?'<div class="cdbar"><div class="fn bad" id="bcd">'+fightCdLabel('battle',null,Math.ceil(fightCdRemain(e)/1000))+'</div></div>':'';
- let h='<div class="fh">'+SCENES.battle.name+'</div>'+bcdBar+'<div class="fl">';
- if(!e){h+='<div class="fn">尚未遭遇。出航后由事件池触发遭遇，战前判定层给先手 / 撤离 / 强制开战。</div>';}
- else if(!S.lastReport){
+ const pg=$('page-battle');if(pg)pg.classList.toggle('mode-report',!!S.lastReport);
+ const pill=$('batPill');
+ if(pill){
+  if(e&&!S.lastReport){pill.className='pill teal on';
+   pill.innerHTML='☠ '+esc(e.kind)+'　敌方 '+(e.enemy?fitCount(e.enemy.roster):'—')+' 人　威胁 T'+((e.T||0));}
+  else pill.className='pill';
+ }
+ let h='<div class="fl">';
+ if(!e){
+  h+='<div class="v5tag">⚔ 遭遇</div><div class="v5h3">尚未遭遇</div><div class="v5d">出航后由事件池触发遭遇，战前判定层给先手 / 撤离 / 强制开战。</div>';
+ }else if(!S.lastReport){
   const pa=Math.round(combatPower(selfSide(),0,'A')),pb=Math.round(combatPower(e.enemy,0,'B'));
   const p=retreatChance(pa,pb,heroBuffs().retreat,teamSpeed()-foeSpeed(e)),pct=Math.round(p*100),R=pa/Math.max(1,pb);
   const T=e.T||0,risk=R>=1.25?'优势':(R>=.9?'势均':(R>=.6?'劣势':'绝境'));
   const tl=e.tierLabel||tierLabel(e.tier,e.kind),tM=e.tierMult||1;
-  h+='<div class="fn">遭遇：'+e.kind+'　敌方 '+(e.enemy?fitCount(e.enemy.roster):'—')+' 人　威胁 T'+T+'</div>';
-  if(tl)h+='<div class="fn">看旗号：<b class="'+(e.tier==='strong'?'bad':(e.tier==='weak'?'ok':'warn'))+'">'+tl+'</b>　'+tierRel(e.tier||'even',tM)+'</div>';
+  h+='<div class="v5tag">⚔ 遭遇'+(tl?' · 看旗号 <b class="'+(e.tier==='strong'?'bad':(e.tier==='weak'?'ok':'warn'))+'">'+tl+'</b> '+tierRel(e.tier||'even',tM):'')+
+    '　·　'+(e.pinned?'已被咬住':'逃跑成功率 '+pct+'%')+'</div>';
+  h+='<div class="v5h3">'+esc(e.kind)+' <small>威胁 T'+T+' · 战力比 '+R.toFixed(2)+'（'+risk+'）</small></div>';
+  const aw=Math.max(1,pa+pb);
+  h+='<div class="v5power">'+
+    '<div class="side"><div class="lb">我方 <b>'+fleetSize(S.lobby)+' 船</b> · 战力 <b>'+pa+'</b></div><div class="bar"><i style="width:'+(pa/aw*100).toFixed(0)+'%"></i></div></div>'+
+    '<div class="vs">对</div>'+
+    '<div class="side bad"><div class="lb">敌方 <b>'+(e.enemy?fitCount(e.enemy.roster):'—')+' 人</b> · 战力约 <b>'+pb+'</b></div><div class="bar"><i style="width:'+(pb/aw*100).toFixed(0)+'%"></i></div></div>'+
+    '</div>';
   const hb=hurtList().length;
-  if(hb)h+='<div class="fn bad">我方重伤 '+hb+' 人未参战，战力已扣；可去酒馆歇脚疗伤</div>';
+  if(hb)h+='<div class="v5hint bad">我方重伤 '+hb+' 人未参战，战力已扣；可去酒馆歇脚疗伤</div>';
   const navy=e.kind==='海军巡逻',band=navy?navyBand(S.bounty):0,pay=navy?navyPayCost():0;
-  h+='<div class="kvs"><span class="kv">我方战力 <b>'+pa+'</b></span>'+
-     '<span class="kv">敌方战力 <b>'+pb+'</b></span>'+
-     '<span class="kv '+(R<1?'bad':'')+'">战力比 <b>'+R.toFixed(2)+'</b>（'+risk+'）</span>'+
-     '<span class="kv '+(p>0?'':'bad')+'">'+(navy?'逃跑成功率':'撤离成功率')+' <b>'+pct+'%</b></span></div>';
   if(navy){
-   if(e.pinned)h+='<div class="fn bad">逃跑没赌中，被咬住：士气 −'+CFG.RETREAT_FAIL_MORALE+'，只能迎击或投降</div>';
-   else h+='<div class="fn">'+(band===0?'例行巡逻，打个招呼就能放行。':(band===1?'重赏在身，给钱就能放行。':'死活不论，只剩迎击、逃跑、投降。'))+'</div>';
+   if(e.pinned)h+='<div class="v5hint bad">逃跑没赌中，被咬住：士气 −'+CFG.RETREAT_FAIL_MORALE+'，只能迎击或投降</div>';
+   else h+='<div class="v5hint" style="color:#cfe6e1">'+(band===0?'例行巡逻，打个招呼就能放行。':(band===1?'重赏在身，给钱就能放行。':'死活不论，只剩迎击、逃跑、投降。'))+'</div>';
   }else{
-   if(!e.pinned)h+='<div class="fn">撤离 = 战力比 + 船速差：我方船速 '+teamSpeed().toFixed(1)+' / 敌方 '+
-     foeSpeed(e).toFixed(1)+'（速度差 ×'+Math.round(CFG.RETREAT_SPD_K*100)+'%，组队取最慢船，绝境也能靠快船搏 '+
-     Math.round(CFG.RETREAT_SPD_CAP*100)+'% 一线生机）</div>';
-   if(e.pinned)h+='<div class="fn bad">撤离没赌中，已被咬住：士气 −'+CFG.RETREAT_FAIL_MORALE+'，敌方气势 +'+CFG.PIN_MORALE+'，只能开战</div>';
-   else h+='<div class="fn">'+(e.enemy.maneuver>selfSide().maneuver*1.35?'敌方机动占优，可能在你开战前抢先脱离；':'')+
-     '三档遭遇：弱 '+CFG.TIER_WEAK.toFixed(2)+'× / 平 1.00× / 强最多 '+tierStrongMult(T).toFixed(2)+'× 你的战力；声望/通缉越高强档越多。'+
-     (R<1?'当前'+risk+'，建议先规避。':'可放心接战。')+'</div>';
+   if(e.pinned)h+='<div class="v5hint bad">撤离没赌中，已被咬住：士气 −'+CFG.RETREAT_FAIL_MORALE+'，敌方气势 +'+CFG.PIN_MORALE+'，只能开战</div>';
+   else h+='<div class="v5hint" style="color:#cfe6e1">'+(R<1?'当前'+risk+'，建议先规避；':'可放心接战；')+
+     (e.enemy.maneuver>selfSide().maneuver*1.35?'敌方机动占优，可能在你开战前抢先脱离；':'')+
+     '三档遭遇：弱 '+CFG.TIER_WEAK.toFixed(2)+'× / 平 1.00× / 强最多 '+tierStrongMult(T).toFixed(2)+'× 你的战力</div>';
   }
-  const fc=mbForecast(selfSide(),e.enemy,e.kind);
-  if(fc)h+='<div class="fn">坐镇预估（我方）：'+fc+'</div>';
-  h+='<div class="battle-acts">';
-  h+=row(navy?'迎击':'开战','逐 tick 结算 '+btn(navy?'迎击':'开战','fight'));
-  h+='<div class="fb" style="margin-top:4px">';
+  h+='<div class="fb evb v5opts">';
   if(navy){
    if(band===0)h+=btn('打招呼 · 放行','navyGreet');
    else if(band===1)h+=btn('给钱了事 · '+pay+' 金','navyPay',undefined,S.gold<pay);
@@ -3331,21 +3527,25 @@ function renderBattle(){
     (cargoValue()>0?btn('弃货保船','abandonCargo',undefined,!!e.pinned):'')+
     (e.easyOut?btn('绕开（保底）','sailAway'):'');
   }
-  h+='</div></div>';
+  h+='</div>';
+  h+='<div class="v5hint bad" id="bcd">'+fightCdLabel('battle',null,Math.ceil(fightCdRemain(e)/1000))+'</div>';
+  if(!navy)h+='<div class="v5hint">撤离 = 战力比 + 船速差：我方船速 '+teamSpeed().toFixed(1)+' / 敌方 '+foeSpeed(e).toFixed(1)+'（速度差 ×'+Math.round(CFG.RETREAT_SPD_K*100)+'%，组队取最慢船，绝境也能靠快船搏 '+Math.round(CFG.RETREAT_SPD_CAP*100)+'% 一线生机）</div>';
+  const fc=mbForecast(selfSide(),e.enemy,e.kind);
+  if(fc)h+='<div class="v5hint">坐镇预估（我方）：'+fc+'</div>';
  }else{
   const r=S.lastReport;
-  h+='<div class="tag '+(r.kind==='战败'?'bad':(r.kind==='敌方撤离'?'warn':'ok'))+'">'+r.kind+'</div>';
-  for(const x of r.summary)h+='<div class="fn">'+x+'</div>';
-  h+='<div class="fn">'+(r.kind==='敌方撤离'?'未接战 · 无战利品、无伤亡、无通缉；继续航程':'战利品 '+r.loot+' 金 · 通缉 +'+r.bounty)+'</div>';
-  if(r.plunder&&(r.plunder.total||r.plunder.gold))h+='<div class="fn">缴获敌货：'+plunderText(r.plunder)+(r.plunder.gold?'（装不下按卖价 60% 折现）':'')+'</div>';
-  if(r.seize&&r.seize.lost)h+='<div class="fn bad">战败被夺货：'+plunderText({taken:r.seize.out,gold:0})+'</div>';
-  if(r.kind==='战败')h+='<div class="fn bad">寡不敌众：船员重伤、可战人数下降，耐久 −15，漂流回出发港。回港歇脚一次治好全部重伤 → 船坞换大船 → 组队大厅结伴出海，可再起势。</div>';
+  h+='<div class="v5tag">⚓ 战报<em class="tag '+(r.kind==='战败'?'bad':(r.kind==='敌方撤离'?'warn':'ok'))+'">'+r.kind+'</em></div>';
+  for(const x of r.summary)h+='<div class="v5d">'+x+'</div>';
+  h+='<div class="v5hint">'+(r.kind==='敌方撤离'?'未接战 · 无战利品、无伤亡、无通缉；继续航程':'战利品 '+r.loot+' 金 · 通缉 +'+r.bounty)+'</div>';
+  if(r.plunder&&(r.plunder.total||r.plunder.gold))h+='<div class="v5hint">缴获敌货：'+plunderText(r.plunder)+(r.plunder.gold?'（装不下按卖价 60% 折现）':'')+'</div>';
+  if(r.seize&&r.seize.lost)h+='<div class="v5hint bad">战败被夺货：'+plunderText({taken:r.seize.out,gold:0})+'</div>';
+  if(r.kind==='战败')h+='<div class="v5hint bad">寡不敌众：船员重伤、可战人数下降，耐久 −15，漂流回出发港。回港歇脚一次治好全部重伤 → 船坞换大船 → 组队大厅结伴出海，可再起势。</div>';
  }
  h+='</div>';
  setSlot('art',e&&S.lastReport?'<div class="artcap">战报 · '+S.lastReport.kind+'</div>':'');
  setSlot('big',h);
- setSlot('btn0',S.lastReport?btn((S.voyage&&S.voyage.holdT&&!S.sailBack)?'收起战报 → 继续航行':'收起战报 → 回港','endEncounter'):'');
- setSlot('btn1',btn('⚓ 船长舱明细','hud'));
+ setSlot('btn0',S.lastReport?btn((S.voyage&&S.voyage.holdT&&!S.sailBack)?'收起战报 → 继续航行':'收起战报 → 回港','endEncounter'):btn('⚓ 船长舱明细','hud'));
+ setSlot('btn1',S.lastReport?btn('⚓ 船长舱明细','hud'):(e?btn('逐 tick 结算','fight'):''));
 }
 
 function renderLobby(){
@@ -4008,18 +4208,24 @@ function jailRemaining(){
 function renderJail(){
  const j=S.jail;if(!j)return;
  const rem=jailRemaining(),sen=j.sentence,R=ransomCost(sen),F=friendRansom(sen);
- let h='<div class="fh">黑帆地牢 · 刑期</div><div class="fl">';
- h+='<div class="jnum">'+rem+' <small>秒</small></div>';
+ const jt=$('jailTunnel');
+ if(jt)jt.innerHTML='<div class="t1">⛏ 点墙挖隧道</div><div class="t2">每次 −'+CFG.TUNNEL_SEC+' 秒<br>体力 −'+CFG.TUNNEL_STA+' · 士气 −'+CFG.TUNNEL_MORALE+
+   '<br>已挖 '+(j.digs||0)+' 次 · 隔 '+CFG.TUNNEL_CD+' 秒</div>';
+ const jh=$('jailHint');
+ if(jh)jh.innerHTML='<div>⛓ 好友在好友列表点 ⛓ 捞你 · 85 折 '+F+' 金<br><span>（地牢里没有「请朋友来赎」按钮）</span></div>';
+ let h='<div class="fl">';
+ h+='<div class="v5tag">⛓ 因海盗罪收押 · 入狱时通缉 '+(j.wanted===undefined?S.bounty:j.wanted)+'</div>';
+ h+='<div class="jh3">刑期 <b>'+rem+'</b> <small>秒</small></div>';
+ h+='<div class="jline"><span>💰 自赎 '+R+' 金</span><span>⛓ 好友捞 '+F+' 金</span><span>⛏ 挖隧道 −'+CFG.TUNNEL_SEC+' 秒/次</span></div>';
+ h+='<div class="jd">服刑 / 付钱 / 等时间等价；服刑、洗白消掉部分通缉。</div>';
  h+=row('原判 / 入狱时通缉',sen+' 秒 / '+(j.wanted===undefined?S.bounty:j.wanted)+' '+wantedLevel(j.wanted===undefined?S.bounty:j.wanted));
  h+=row('刑期公式',CFG.JAIL_BASE+' + '+CFG.JAIL_BOUNTY+' × 通缉，封顶 '+CFG.JAIL_CAP+' 秒 <em>刑期整体 ×3</em>');
  h+=row('自赎',R+' 金（金币销毁）');
- h+='</div><div class="fn">刑期随通缉上升，服刑洗掉通缉 '+
+ h+='<div class="fn">刑期随通缉上升，服刑洗掉通缉 '+
    (j.clear!==undefined?j.clear:(j.surrender?surrenderClear():wantedClear(j.wanted===undefined?S.bounty:j.wanted)))+' 点；付钱、服刑、等时间等价。</div>';
- setSlot('art','<div class="tunnel" data-act="tunnel"><div class="tn">点击牢房挖隧道</div>'+
-   '<div class="ts">−5 秒/次 · 体力−'+CFG.TUNNEL_STA+' / 士气−'+CFG.TUNNEL_MORALE+'</div>'+
-   '<div class="ts">已挖 '+(j.digs||0)+' 次 · 不限次数 · '+CFG.JAIL_FLOOR+' 秒下限</div></div>');
- setSlot('big',h);
- setSlot('btn0',btn('自赎 '+R+' 金','ransom','self'));
+ h+='</div>';
+ setSlot('art','');setSlot('big',h);
+ setSlot('btn0',btn('💰 自赎 '+R+' 金','ransom','self'));
  setSlot('btn1','');
 }
 
@@ -5524,7 +5730,48 @@ function moraleTip(){
 }
 function showHud(){
  const hold=Object.keys(S.cargo).reduce((a,g)=>a+S.cargo[g],0);
- let h='<div class="fh">⚓ 船长舱 · '+esc(ACTIVE||'未登船')+'</div><div class="fl">';
+ const n=aliveCount(S.crew),cap=crewCap(),mEff=moraleEff(),mMult=moraleMult(),sf=shipFactorOf(S.ship);
+ const durR=Math.max(0,Math.min(1,S.ship.dur/Math.max(1,S.ship.maxdur)));
+ const pw=Math.round(combatPower(selfSide(),0,'A')),myHer=(S.heroes||[]).length,g=S.garrison;
+ let h='<div class="fh">⚓ 船长舱 · '+esc(ACTIVE||'未登船')+'<button type="button" class="lgtag" data-act="logout" aria-label="退出登录">退出登录</button></div><div class="fl">';
+ /* V95：点底条展开的船长舱摘要（战力四项 + 兵力与招募 + 船与编制 + 资源 + 其他状态） */
+ h+='<div class="cmbox">';
+ h+='<div class="cmh"><b>战力总览</b><span class="cmtag">点底条随时展开</span></div>';
+ h+='<div class="cmpw"><div class="lb">综合战力（含士气与船体）<b>'+n+' 人 × 士气 '+mEff+'（×'+mMult.toFixed(2)+'）× 船体 '+Math.round(durR*100)+'%（×'+sf.toFixed(2)+'）</b></div><div class="val"><b>'+pw+'</b></div></div>';
+ h+='<div class="cmsec">战力就看这四项 · 与底条第一行同一组数</div>';
+ h+='<div class="cmgrid4">'+
+   '<div class="cmtile"><div class="tt">兵</div><div class="vv">'+n+'/'+cap+'</div><i style="--v:'+Math.round(n/Math.max(1,cap)*100)+'%"></i></div>'+
+   '<div class="cmtile"><div class="tt">士气</div><div class="vv">'+mEff+'</div><i style="--v:'+Math.max(0,Math.min(100,mEff))+'%"></i></div>'+
+   '<div class="cmtile"><div class="tt">耐久</div><div class="vv">'+S.ship.dur+'/'+S.ship.maxdur+'</div><i style="--v:'+Math.round(durR*100)+'%"></i></div>'+
+   '<div class="cmtile"><div class="tt">粮食</div><div class="vv">'+(S.cargo['粮食']||0)+'</div><i style="--v:'+Math.min(100,Math.round((S.cargo['粮食']||0)/40*100))+'%"></i></div>'+
+   '</div>';
+ h+='<div class="cmsec">兵力与招募</div><div class="cmgrid4">'+
+   '<div class="cmtile"><div class="tt">可战</div><div class="vv">'+fitCount(S.crew)+'</div></div>'+
+   '<div class="cmtile"><div class="tt">重伤</div><div class="vv">'+hurtList().length+'</div></div>'+
+   '<div class="cmtile"><div class="tt">可招募</div><div class="vv">'+capFree()+'</div></div>'+
+   '<div class="cmtile"><div class="tt">英雄位</div><div class="vv">'+myHer+'/'+(S.ship.heroes||0)+'</div></div></div>';
+ h+='<div class="cmsec">船与编制</div><div class="cmkv">'+
+   '<div><span>当前船</span><b>'+S.ship.name+'</b></div>'+
+   '<div><span>火炮 / 护甲</span><b>'+S.ship.cannon+' / '+S.ship.armor+'</b></div>'+
+   '<div><span>船体系数</span><b>×'+sf.toFixed(2)+'</b></div>'+
+   '<div><span>兵种 炮/缆/登/望</span><b>'+BRANCH.map(b=>S.crew.filter(u=>u.alive&&u.branch===b).length).join('·')+'</b></div>'+
+   '<div><span>英雄加成</span><b>'+(buffSummary()||'无')+'</b></div>'+
+   '<div><span>港口驻守</span><b>'+(g?esc(g.port)+' · 收 '+g.tolls+' 笔':'未驻守')+'</b></div>'+
+   '</div>';
+ h+='<div class="cmrules">'+
+   '<div><b>士气</b> 以 50 为基准：每 ±1 点，综合战力 ±0.4%（'+mEff+' → ×'+mMult.toFixed(2)+'），每击伤害也随士气变化。</div>'+
+   '<div><b>船体系数</b> =（1 + 火炮/100 + 护甲/200）× 耐久比例，保底 0.35；耐久不自动恢复（海战败 −'+CFG.LOSE_DUR+' / 风暴 −8 / 船坞修）。</div></div>';
+ h+='<div class="cmsec">资源 · 与底条第二行同一组数</div><div class="cmres">'+
+   '<span>金币 <b>'+money(S.gold)+'</b></span><span>粮食 <b>'+(S.cargo['粮食']||0)+'</b></span><span>体力 <b>'+Math.floor(S.sta)+'</b></span>'+
+   '<span>声望 <b>'+S.rep+'</b></span><span>悬赏 <b>'+S.bounty+'</b></span><span>木材 <b>'+(S.cargo['木材']||0)+'</b></span>'+
+   '<span>货舱 <b>'+hold+'/'+S.ship.hold+'</b></span></div>';
+ h+='<div class="cmsec">其他状态（不直接进战力，但影响出航 / 坐牢）</div><div class="cmres">'+
+   '<span>体力 <em>每 '+CFG.STA_REGEN_SEC+' 秒 +1</em></span><span>声望 <em>每日 −'+CFG.REP_DECAY+'</em></span>'+
+   '<span>悬赏 <em>每日 −'+CFG.WANTED_DECAY+'</em></span><span>货舱占用 <b>'+hold+'/'+S.ship.hold+'</b></span>'+
+   '<span>可晋升 <b>'+S.crew.filter(promotable).length+' 名</b></span></div>';
+ h+='<div class="cmnote"><b>怎么合在一起：</b>原来挡在右上角的悬浮小卡取消，底条固定两行（战力四项带细条 + 资源）；点底条才展开这一页看明细。航行 / 港口 / 战斗 / 地牢 四屏底条共用同一条，随时都在、随时能点。</div>';
+ h+='</div>';
+ h+='<div class="cmsep">逐项明细</div>';
  h+=row('现实时间',dateLabel()+' '+clockLabel()+' <em>无游戏内日历，按现实日期结算</em>');
  h+=row('金币','<b data-r="gold">'+money(S.gold)+'</b> 金');
  h+=row('体力','<b data-r="sta">'+Math.floor(S.sta)+'</b> / 100 <em>每 '+CFG.STA_REGEN_SEC+' 秒 +1</em>');
@@ -5536,19 +5783,19 @@ function showHud(){
  h+=crewTable();
  h+=row('有效兵力（含指挥衰减）',fleetEff()+' <em>'+(S.lobby?S.lobby.members.length+' 船组队':'单船')+
    ' · 重伤 '+hurtList().length+' 人不计</em>');
- h+=row('综合战力','<b data-r="power">'+Math.round(combatPower(selfSide(),0,'A'))+'</b> <em data-r="cptip">含士气 ×'+moraleMult().toFixed(2)+' · 船体系数 ×'+shipFactorOf(S.ship).toFixed(2)+'</em>');
- h+=row('编制构成','船长 1 · 英雄 '+(S.heroes||[]).length+' · 水手 '+crewBreakdown().sailor+' <em>共 '+aliveCount(S.crew)+'/'+crewCap()+'</em>');
+ h+=row('综合战力','<b data-r="power">'+pw+'</b> <em data-r="cptip">含士气 ×'+moraleMult().toFixed(2)+' · 船体系数 ×'+shipFactorOf(S.ship).toFixed(2)+'</em>');
+ h+=row('编制构成','船长 1 · 英雄 '+(S.heroes||[]).length+' · 水手 '+crewBreakdown().sailor+' <em>共 '+n+'/'+cap+'</em>');
  h+=row('英雄位 / 全队加成',(S.heroes||[]).length+' / '+S.ship.heroes+' <em>'+buffSummary()+'</em>');
  h+=row('士气','<b data-r="morale">'+S.morale+'</b> / 100 <em data-r="moraltip"'+(moraleEff()<35?' class="bad"':'')+'>'+moraleTip()+'</em>');
  h+='<div class="fn">士气以 50 为基准：你每 ±1 点综合战力 ±0.4%（1–100 点 = ×0.80–×1.20）；每击伤害上，低于 50 每点让我方 −0.5%，高于 50 每点让敌方对我方 −0.5%（敌方士气高于 50 同样压低我方伤害）；遭遇按你「不含士气」的战力配对，高士气是净优势。战中每损 1 人 −2 点，归零即溃逃。饮酒 +18。</div>';
  h+=row('港口驻守',S.garrison?(S.garrison.port+' 驻守中 · 收 '+S.garrison.tolls+' 笔 / '+S.garrison.tollGold+' 金 · 通缉 +'+S.garrison.wanted):'未驻守 <em>港口页可驻守本港</em>');
  h+=row('火炮 / 护甲',S.ship.cannon+' / '+S.ship.armor);
- h+=row('船只耐久','<b data-r="dur">'+S.ship.dur+' / '+S.ship.maxdur+'</b> <em data-r="durtip">剩 '+Math.round(S.ship.dur/Math.max(1,S.ship.maxdur)*100)+'%</em>');
+ h+=row('船只耐久','<b data-r="dur">'+S.ship.dur+' / '+S.ship.maxdur+'</b> <em data-r="durtip">剩 '+Math.round(durR*100)+'%</em>');
  h+=row('船体系数','<b data-r="factor">'+shipFactorOf(S.ship).toFixed(2)+'</b> <em>综合战力 × 此系数</em>');
  h+='<div class="fn">船体系数 = (1 + 火炮/100 + 护甲/200) × 耐久比例（保底 0.35）。船只耐久不会自动恢复：海战战败 −'+CFG.LOSE_DUR+' / 风暴 −8 / 船坞修船。耐久掉多少比例，船体系数同比例下降，综合战力与每击伤害一起变弱。</div>';
  h+='</div><div class="fn">'+btn('查看兵力名册 / 晋升','roster',undefined,false,'','ibtn wide')+'</div>'+
-   '<div class="fn">'+btn('岛上诸事 · 工具 / 上线清名册','tools',undefined,false,'','ibtn wide')+'</div>'+
-   '<div class="fn">声望靠胜仗、放行与举报攒：解锁更大的船（船坞购买），也带来少量统御编制；每过一日都会淡去。</div>';
+   '<div class="fn">'+btn('岛上诸事 · 工具 / 上线清名册','tools',undefined,false,'','ibtn wide')+'</div>';
+ h+='<div class="fn">声望靠胜仗、放行与举报攒：解锁更大的船（船坞购买），也带来少量统御编制；每过一日都会淡去。</div>';
  $('modalBody').innerHTML=h;$('modal').className='on';document.body.classList.add('paneOpen');document.body.classList.remove('rosterMode');renderRes();
 }
 function showRoster(){
