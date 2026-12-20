@@ -2767,6 +2767,17 @@ add('DK1 · V78：牌面倍率=实际战力（高配/小编制传奇舰长都贴
      migrate.toString().indexOf('st.gold=0')>=0&&migrate.toString().indexOf('st.crew=[captainUnit()]')>=0&&
      migrate.toString().indexOf('makeCrew(11')<0;
  })(),'空档 / 负金 / 空名册 → 0 金 + 船长 1 人');
+ add('V91-1 · 店名/商品名合规过滤：低俗、冒充官方、广告、网址、刷屏、超长都拦，正常名放行',(()=>{
+   const bad=['牛逼','超牛逼','牛逼店','黑帆海官方旗舰店','加微信送金币','www.test.com','qq123456','傻.逼','傻 逼','啊啊啊啊a','🍺🍺','这个商品名字实在是太长了'];
+   const okList=[['朗姆酒','item'],['玫瑰酒','item'],['五年高考三年模拟','item'],['星瑶的小铺','shop'],['丝愁','shop'],['竹编小船','item'],['清叶茶','item']];
+   const badPass=[];for(const x of bad){const kind=x==='黑帆海官方旗舰店'?'shop':'item';if(modNameCheck(x,kind).ok)badPass.push(x);}
+   const okFail=[];for(const [x,k] of okList)if(!modNameCheck(x,k).ok)okFail.push(x);
+   return badPass.length===0&&okFail.length===0&&CFG.SHOP_ITEM_MAX===8&&
+     shopNameCheck.toString().indexOf("modNameCheck(raw,'shop')")>=0&&
+     shopAdd.toString().indexOf("modNameCheck(")>=0&&cloudShopAdd.toString().indexOf("modNameCheck(")>=0&&
+     cloudShopOpen.toString().indexOf("modNameCheck(")>=0&&cloudShopRename.toString().indexOf("modNameCheck(")>=0&&
+     renderStreet.toString().indexOf('须过合规检查')>=0;
+ })(),'12 个违规名全拦、7 个正常名放行；本地+云端开张/改名/上架入口均先过审');
 /* v56：巡检里会临时切页验证关隘/驻守卡，收尾把真实场景切回 S.page，避免工具面板回来后画面与状态错页 */
  try{if(typeof S!=='undefined'&&S&&S.page){render();if(typeof go==='function')go(S.page);}}catch(e){}
  return out;

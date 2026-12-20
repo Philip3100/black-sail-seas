@@ -783,7 +783,7 @@ const CFG={LOOT_CAP:900,K:1.7,HP_RATIO:.9,DECAY:.08,MORALE_C:.005,MORALE_BASE:50
  NAVY_GREET_MAX:80,NAVY_BRIBE_MAX:130,NAVY_BRIBE_BASE:30,NAVY_BRIBE_WANTED:.8,NAVY_BRIBE_CARGO:.03,
  RETREAT_SPD_K:.06,RETREAT_SPD_CAP:.15,ALLY_MAX:4,
  /* v69 商业街 / 航海背包：上架不扣背包、自由定价、不补货无演示；买回进包，只能赠送或销毁 */
- BAG_CAP:60,SHOP_SLOTS:20,SHOP_NAME_MIN:2,SHOP_NAME_MAX:8,SHOP_ITEM_MIN:1,SHOP_ITEM_MAX:12,
+ BAG_CAP:60,SHOP_SLOTS:20,SHOP_NAME_MIN:2,SHOP_NAME_MAX:8,SHOP_ITEM_MIN:1,SHOP_ITEM_MAX:8,
  SHOP_QTY_MAX:99,SHOP_PRICE_MAX:999,
  /* v28 重伤：血尽时 45% 判重伤（否则阵亡），重伤者不能战斗、仍占编制；船长与英雄阵亡一律转重伤，
     因此同样会退出战斗池、压低战力。180 秒现实时间自然复役，或酒馆歇脚一次全治好（按伤员数收费）。 */
@@ -3535,11 +3535,39 @@ function renderTavern(){
 }
 
 /* ===== V69 · 商业街 / 航海背包 / 赠物品界面 ===== */
-function shopNameCheck(raw){
- const name=cleanLabel(raw,CFG.SHOP_NAME_MAX);
- if(!name)return {ok:false,msg:'先给店铺起个名字'};
- if(name.length<CFG.SHOP_NAME_MIN||name.length>CFG.SHOP_NAME_MAX)return {ok:false,msg:'店名需 '+CFG.SHOP_NAME_MIN+'–'+CFG.SHOP_NAME_MAX+' 个字'};
+/* ===== V91 合规过滤：店名 / 商品名先过审再上架（云端 bs_name_check 用同一套词表兜底，直连 RPC 也进不来） =====
+   规则：1) 长度；2) 至少含文字（纯符号/纯数字/纯表情拒）；3) 禁网址、长串数字；4) 禁刷屏重复；5) 违规词库：
+   低俗辱骂 / 色情 / 赌博毒品暴恐 / 政治历史敏感 / 冒充官方 / 广告导流。命中即拒并提示。 */
+const MOD_WORDS=[
+ '牛逼','牛b','傻逼','傻b','煞笔','沙比','装逼','逼格','屌爆','屌丝','鸡巴','几把','妈的','他妈','你妈','草泥马','草你妈','操你','日你','干你','去死','贱人','贱货','婊子','妓女','王八蛋','滚蛋','狗东西','傻吊','脑残',
+ '做爱','性交','口交','肛交','裸聊','裸照','裸体','裸奔','黄片','黄图','黄网','约炮','一夜情','卖淫','援交','嫖娼','招嫖','强奸','迷奸','轮奸','淫秽','淫荡','发情','阴茎','阴道','小穴','骚货','浪货','色情','成人视频','成人电影','福利姬',
+ '赌博','赌场','博彩','六合彩','百家乐','下注','冰毒','海洛因','大麻','摇头丸','毒品','贩毒','制毒','吸毒','炸弹','炸药','制爆','爆炸物','恐怖袭击','恐怖分子','杀人','分尸','碎尸','洗钱','诈骗','传销','枪支','制枪','贩枪',
+ '法轮功','六四','台独','港独','藏独','疆独','东突','颠覆政权','政变','共产党','习近平','毛泽东','靖国神社','旭日旗','731部队','支那','反华','辱华',
+ '官方','官网','旗舰','认证','授权','管理员','客服','系统公告','gm','唯一指定','加我','微信','weixin','wechat','vx','v信','qq','扣扣','加群','群号','扫码','二维码','代练','代充','外挂','脚本','私服','刷金','刷币','收金','卖金','收号','卖号','低价出','淘宝','拼多多','闲鱼'
+];
+const MOD_EN=/(^|[^a-z])(fuck|fck|shit|bitch|asshole|dick|pussy|cunt|porn|xxx|sex|nigger|nazi|casino|gambling|drugs?)([^a-z]|$)/;
+function modNorm(raw){const t=String(raw==null?'':raw);try{return t.normalize('NFKC');}catch(e){return t;}}
+function modLow(raw){return modNorm(raw).toLowerCase().replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g,'');}
+function modSquash(raw){return modLow(raw).replace(/[\s\-_.·•~^*+=|\\/:;,，。、！!？?@#￥$%&'"“”‘’（）()\[\]【】{}《》<>]/g,'');}
+function modNameCheck(raw,kind){
+ const isShop=kind==='shop';
+ const max=isShop?CFG.SHOP_NAME_MAX:CFG.SHOP_ITEM_MAX, min=isShop?CFG.SHOP_NAME_MIN:1;
+ const label=isShop?'店名':'商品名';
+ const name=cleanLabel(modNorm(raw),64), sq=modSquash(name);
+ if(!name)return {ok:false,msg:isShop?'先给店铺起个名字':'给小物起个名字（1–'+max+' 字）'};
+ if(name.length<min||name.length>max)return {ok:false,msg:label+'需 '+min+'–'+max+' 个字'};
+ if(!sq||sq.length<min)return {ok:false,msg:label+'不能只有符号'};
+ if(!/[\u4e00-\u9fff_a-z0-9]/.test(sq)||!/[\u4e00-\u9fff_a-z]/.test(sq))return {ok:false,msg:label+'至少要有文字'};
+ if(/(https?:|www[.。]|[a-z0-9-]+\.(com|cn|net|org|top|xyz|icu|vip|cc|me|io|shop|app|site|club))/.test(sq))return {ok:false,msg:label+'不能带网址'};
+ if(/\d{5,}/.test(sq))return {ok:false,msg:label+'不能带长串数字'};
+ for(let i=0;i<MOD_WORDS.length;i++)if(sq.indexOf(MOD_WORDS[i])>=0||modLow(name).indexOf(MOD_WORDS[i])>=0)return {ok:false,msg:label+'含违规或广告用语（低俗/官方/网址等），换一个'};
+ if(MOD_EN.test(modLow(name))||MOD_EN.test(sq))return {ok:false,msg:label+'含违规用语，换一个'};
+ if(/(.)\1{3,}/.test(sq))return {ok:false,msg:label+'别刷重复的字'};
+ if(sq.length>=6&&new Set(sq).size<=2)return {ok:false,msg:label+'别刷重复的字'};
  return {ok:true,name:name};
+}
+function shopNameCheck(raw){
+ return modNameCheck(raw,'shop');
 }
 /* V86：商业街（玩家店铺）云端化 —— 全服玩家互见互买，货款实时入账店主；单机/演示模式仍走 localStorage 街键 */
 var cloudStreet={shops:[],loaded:false,at:0}, cloudShopBusy=false, cloudStreetBusy=false, cloudStreetSeq=0;
@@ -3587,7 +3615,9 @@ async function cloudShopOp(act,data){
 async function cloudShopOpen(){
  if(portLocked())return;
  const el=$('shopName');
- var res=await cloudShopOp('open',{name:el?el.value:''});
+ const ck=modNameCheck(el?el.value:'','shop');
+ if(!ck.ok){toast(ck.msg);return;}
+ var res=await cloudShopOp('open',{name:ck.name});
  if(!res)return;
  log('在商业街开张「'+res.shop.name+'」','g');save();render();toast('店铺开张：'+res.shop.name);
 }
@@ -3595,7 +3625,9 @@ async function cloudShopRename(){
  if(portLocked())return;
  if(!S.shop){toast('还没有店铺');return;}
  const el=$('shopRenameInput');
- var res=await cloudShopOp('rename',{name:el?el.value:''});
+ const ck=modNameCheck(el?el.value:'','shop');
+ if(!ck.ok){toast(ck.msg);return;}
+ var res=await cloudShopOp('rename',{name:ck.name});
  if(!res)return;
  _shopEditName=false;
  if(res.changed){log('店铺改名：「'+res.shop.name+'」','g');save();render();toast('已改名为「'+res.shop.name+'」');}
@@ -3604,7 +3636,9 @@ async function cloudShopRename(){
 async function cloudShopAdd(){
  if(portLocked())return;
  const ne=$('shopItemName'),qe=$('shopItemQty'),pe=$('shopItemPrice');
- var res=await cloudShopOp('add',{name:ne?ne.value:'',qty:qe?qe.value:'',price:pe?pe.value:''});
+ const ck=modNameCheck(ne?ne.value:'','item');
+ if(!ck.ok){toast(ck.msg);return;}
+ var res=await cloudShopOp('add',{name:ck.name,qty:qe?qe.value:'',price:pe?pe.value:''});
  if(!res||!res.item)return;
  log('店铺「'+res.shop.name+'」上架「'+res.item.name+'」'+res.item.price+' 金 × '+res.item.stock,'g');
  save();render();toast('已上架：'+res.item.name+' · '+res.item.price+' 金');
@@ -3670,7 +3704,7 @@ function renderStreet(){
    h+='<div class="fn">在商业街开一家自己的小店：起个店名，上架虚拟小物，名字和价钱都由你定。上架不扣背包；卖完显示售罄，不自动补货；'+(cloud?'全服玩家都能逛到你的店，别人买下当场把货款打进你的金币（离线也入账）。':'别人买下的货款下次进街自动入账。')+'</div>';
    h+='<div class="shop-form"><input id="shopName" class="sinp" style="flex:1;min-width:110px" maxlength="'+CFG.SHOP_NAME_MAX+'" placeholder="店名 '+CFG.SHOP_NAME_MIN+'–'+CFG.SHOP_NAME_MAX+' 个字">'+
       btn('开张','shopOpen',undefined,false,'','ibtn primary')+'</div>';
-   h+='<div class="fn">店名 '+CFG.SHOP_NAME_MIN+'–'+CFG.SHOP_NAME_MAX+' 个字，开张后可点店名旁的小铅笔改名。</div>';
+   h+='<div class="fn">店名 '+CFG.SHOP_NAME_MIN+'–'+CFG.SHOP_NAME_MAX+' 个字，开张后可点店名旁的小铅笔改名；店名与商品名须过合规检查（禁低俗、广告、冒充官方等用语）。</div>';
   }else{
    h+='<div class="shopname">';
    if(_shopEditName){
@@ -3681,11 +3715,11 @@ function renderStreet(){
        '<em class="frstate">已售 '+((S.stats&&S.stats.shopSales)||0)+' 件 · 累计货款 '+money((S.stats&&S.stats.shopGold)||0)+' 金</em>';
    }
    h+='</div>';
-   h+='<div class="shop-form"><input id="shopItemName" class="sinp" style="flex:1;min-width:92px" maxlength="'+CFG.SHOP_ITEM_MAX+'" placeholder="小物名 1–12 字">'+
+   h+='<div class="shop-form"><input id="shopItemName" class="sinp" style="flex:1;min-width:92px" maxlength="'+CFG.SHOP_ITEM_MAX+'" placeholder="小物名 1–'+CFG.SHOP_ITEM_MAX+' 字">'+
       '<input id="shopItemQty" class="sinp num" type="number" inputmode="numeric" min="1" max="'+CFG.SHOP_QTY_MAX+'" value="1" aria-label="数量">'+
       '<input id="shopItemPrice" class="sinp num" type="number" inputmode="numeric" min="1" max="'+CFG.SHOP_PRICE_MAX+'" value="10" aria-label="单价">'+
       btn('上架','shopAdd',undefined,false,'','ibtn primary')+'</div>';
-   h+='<div class="fn">上架不扣背包；时价/数量/单价自己填，最多 '+CFG.SHOP_SLOTS+' 条。库存卖完显示售罄，不自动补货，只能手动改库存或下架重挂。'+(cloud?'全服玩家都能在「别人的店铺」里看到并购买。':'')+'</div>';
+   h+='<div class="fn">上架不扣背包；时价/数量/单价自己填，最多 '+CFG.SHOP_SLOTS+' 条。库存卖完显示售罄，不自动补货，只能手动改库存或下架重挂。商品名 1–'+CFG.SHOP_ITEM_MAX+' 字，与店名一样须过合规检查。'+(cloud?'全服玩家都能在「别人的店铺」里看到并购买。':'')+'</div>';
    if(!own.items.length)h+='<div class="fn">还没有上架商品。填一个小物名、数量、单价，点「上架」就能开卖。</div>';
    for(const it of own.items){
     const stk=it.stock>0?('库存 '+it.stock):'<b class="bad">售罄</b>';
@@ -3754,8 +3788,9 @@ function shopAdd(){
  if(portLocked())return;
  if(CLOUD_MODE&&cloudToken){cloudShopAdd();return;}
  const ne=$('shopItemName'),qe=$('shopItemQty'),pe=$('shopItemPrice');
- const nm=cleanLabel(ne?ne.value:'',CFG.SHOP_ITEM_MAX);
- if(!nm){toast('给小物起个名字（1–'+CFG.SHOP_ITEM_MAX+' 字）');return;}
+ const ck=modNameCheck(ne?ne.value:'','item');
+ if(!ck.ok){toast(ck.msg);return;}
+ const nm=ck.name;
  const qr=String(qe?qe.value:'').trim(),pr=String(pe?pe.value:'').trim();
  if(!/^\d+$/.test(qr)||+qr<1||+qr>CFG.SHOP_QTY_MAX){toast('数量需为 1–'+CFG.SHOP_QTY_MAX+' 的整数');return;}
  if(!/^\d+$/.test(pr)||+pr<1||+pr>CFG.SHOP_PRICE_MAX){toast('单价需为 1–'+CFG.SHOP_PRICE_MAX+' 的整数金');return;}
