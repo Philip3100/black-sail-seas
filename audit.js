@@ -2816,6 +2816,20 @@ add('DK1 · V78：牌面倍率=实际战力（高配/小编制传奇舰长都贴
    const e1=CFG.EVENT_MAX===8&&CFG.EVENT_BASE_SEC===14&&CFG.EVENT_SPREAD===1;
    return ok&&miss.length===0&&n>=30&&blind&&e1;
  })(),'选项仍是纯动作按钮（如「接舷开打 / 绕开 / 塞钱通过 · 30 金」），不预告风险与收益；E1 降密度保留');
+ /* V96：战斗文案去 tick 化 + 并队面板/分账提示 */
+ add('V96-1 · 战斗按钮与战报文案改成玩家看得懂：迎击/开战 + 回合（无 tick 字样）',(()=>{
+   const rb=renderBattle.toString(), rbv=resolveBattle.toString(), sk=skirmish.toString(), ft=fight.toString();
+   const okBtn=rb.indexOf("'⚔ '+(e.kind==='海军巡逻'?'迎击':'开战')")>=0 && rb.indexOf('逐 tick 结算')<0;
+   const noTick=rbv.indexOf("' tick")<0 && sk.indexOf("' tick")<0 && ft.indexOf("' tick")<0 && rbv.indexOf('回合')>=0;
+   const bkE=S&&S.encounter;let cd='';try{if(S)S.encounter={kind:'海军巡逻'};cd=fightCdLabel('battle',null,5);}catch(e){}finally{if(S)S.encounter=bkE;}
+   return okBtn && noTick && cd.indexOf('自动迎击')>=0 && cd.indexOf('tick')<0;
+ })(),'按钮「⚔ 迎击 / ⚔ 开战」；士气崩盘/结果/战报日志统一「回合」');
+ add('V96-2 · 并队面板同源：组队显示「并队战力」与 ×0.92 衰减说明；team_fight 分账入账提示',(()=>{
+   const rb=renderBattle.toString(), hh=cloudHandleEvents.toString();
+   return rb.indexOf('并队战力')>=0 && rb.indexOf('并队出战')>=0 && rb.indexOf('CFG.DECAY')>=0 &&
+     hh.indexOf("ev.kind === 'team_fight'")>=0 && hh.indexOf('船队并战分账')>=0 &&
+     selfSide.toString().indexOf('1-CFG.DECAY*(ships.length-1)')>=0;
+ })(),'战前条：我方 N 船 · 并队战力（N 船合计 ×0.92）；队友收到 team_fight 事件日志+弹窗');
 /* v56：巡检里会临时切页验证关隘/驻守卡，收尾把真实场景切回 S.page，避免工具面板回来后画面与状态错页 */
  try{if(typeof S!=='undefined'&&S&&S.page){render();if(typeof go==='function')go(S.page);}}catch(e){}
  return out;

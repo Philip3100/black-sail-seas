@@ -1258,11 +1258,11 @@ function resolveBattle(A,B,sea,seed){
   '坐镇收尾：我方额外阵亡 '+mbA.dead+' / 重伤 '+mbA.hurt+'；敌方额外阵亡 '+mbB.dead+' / 重伤 '+mbB.hurt,
   '重伤减员：我方 '+S.A.roster.filter(u=>u.alive&&u.hurt).length+' 名 / 敌方 '+
     S.B.roster.filter(u=>u.alive&&u.hurt).length+' 名（重伤者不参战、不计战力，仍占编制）',
-  moraleBreak?('士气崩盘：第 '+moraleBreak.tick+' tick，'+(moraleBreak.side==='A'?'我方':'敌方')+'先归零'):'士气：双方未崩盘',
+  moraleBreak?('士气崩盘：第 '+moraleBreak.tick+' 回合，'+(moraleBreak.side==='A'?'我方':'敌方')+'先归零'):'士气：双方未崩盘',
   rout?('溃逃方：'+(rout==='A'?'我方':'敌方')+'，剩余水手全损 + 逃兵'):'溃逃：未触发',
   '平均阶位：我方 '+avgTier(S.A).toFixed(2)+' vs 敌方 '+avgTier(S.B).toFixed(2)+
     ' · 阶位压制 '+(avgTier(S.A)/Math.max(1,avgTier(S.B))).toFixed(2)+'×',
-  '结果：'+kind+' · 剩余兵力比 '+ra.toFixed(2)+' · '+ticks+' tick · seed '+seed];
+  '结果：'+kind+' · 剩余兵力比 '+ra.toFixed(2)+' · 打了 '+ticks+' 回合'];
  return {kind,ticks,seed,loot,bounty,first,rout,acts,summary,ra,rb,S,mb:{A:mbA,B:mbB}};
 }
 /* v39 威胁档：声望与通缉两条独立曲线；敌方战力锚定我方综合战力，绝不无限膨胀 */
@@ -3489,7 +3489,7 @@ function renderBattle(){
  if(!e){
   h+='<div class="v5tag">⚔ 遭遇</div><div class="v5h3">尚未遭遇</div><div class="v5d">出航后由事件池触发遭遇，战前判定层给先手 / 撤离 / 强制开战。</div>';
  }else if(!S.lastReport){
-  const pa=Math.round(combatPower(selfSide(),0,'A')),pb=Math.round(combatPower(e.enemy,0,'B'));
+  const pa=Math.round(combatPower(selfSide(),0,'A')),pb=Math.round(combatPower(e.enemy,0,'B')),shipsN=fleetSize(S.lobby);
   const p=retreatChance(pa,pb,heroBuffs().retreat,teamSpeed()-foeSpeed(e)),pct=Math.round(p*100),R=pa/Math.max(1,pb);
   const T=e.T||0,risk=R>=1.25?'优势':(R>=.9?'势均':(R>=.6?'劣势':'绝境'));
   const tl=e.tierLabel||tierLabel(e.tier,e.kind),tM=e.tierMult||1;
@@ -3498,10 +3498,11 @@ function renderBattle(){
   h+='<div class="v5h3">'+esc(e.kind)+' <small>威胁 T'+T+' · 战力比 '+R.toFixed(2)+'（'+risk+'）</small></div>';
   const aw=Math.max(1,pa+pb);
   h+='<div class="v5power">'+
-    '<div class="side"><div class="lb">我方 <b>'+fleetSize(S.lobby)+' 船</b> · 战力 <b>'+pa+'</b></div><div class="bar"><i style="width:'+(pa/aw*100).toFixed(0)+'%"></i></div></div>'+
+    '<div class="side"><div class="lb">我方 <b>'+shipsN+' 船</b> · '+(shipsN>=2?'并队战力':'战力')+' <b>'+pa+'</b></div><div class="bar"><i style="width:'+(pa/aw*100).toFixed(0)+'%"></i></div></div>'+
     '<div class="vs">对</div>'+
     '<div class="side bad"><div class="lb">敌方 <b>'+(e.enemy?fitCount(e.enemy.roster):'—')+' 人</b> · 战力约 <b>'+pb+'</b></div><div class="bar"><i style="width:'+(pb/aw*100).toFixed(0)+'%"></i></div></div>'+
     '</div>';
+  if(shipsN>=2)h+='<div class="v5hint ok">⚑ 并队出战：'+shipsN+' 船总兵力 ×'+(1-CFG.DECAY*(shipsN-1)).toFixed(2)+'（每多 1 船 −'+Math.round(CFG.DECAY*100)+'% 指挥衰减）；战胜战利品按各船综合战力份额分账，余数归旗舰</div>';
   const hb=hurtList().length;
   if(hb)h+='<div class="v5hint bad">我方重伤 '+hb+' 人未参战，战力已扣；可去酒馆歇脚疗伤</div>';
   const navy=e.kind==='海军巡逻',band=navy?navyBand(S.bounty):0,pay=navy?navyPayCost():0;
@@ -3545,7 +3546,7 @@ function renderBattle(){
  setSlot('art',e&&S.lastReport?'<div class="artcap">战报 · '+S.lastReport.kind+'</div>':'');
  setSlot('big',h);
  setSlot('btn0',S.lastReport?btn((S.voyage&&S.voyage.holdT&&!S.sailBack)?'收起战报 → 继续航行':'收起战报 → 回港','endEncounter'):btn('⚓ 船长舱明细','hud'));
- setSlot('btn1',S.lastReport?btn('⚓ 船长舱明细','hud'):(e?btn('逐 tick 结算','fight'):''));
+ setSlot('btn1',S.lastReport?btn('⚓ 船长舱明细','hud'):(e?btn('⚔ '+(e.kind==='海军巡逻'?'迎击':'开战'),'fight'):''));
 }
 
 function renderLobby(){
@@ -4448,7 +4449,7 @@ function skirmish(ev,n,shipF,foeOverride){
   S.morale=Math.max(20,S.morale-6);log('海上冲突战败，耐久 −8、士气 −6','b');}
  else if(noBattle(rep)){log('海上冲突：对方抢先脱离，未接战','g');}
  else{S.stats.wins++;const g=winRep(rep,0,CFG.REP_SKIRMISH);S.rep+=g;
-  log('海上冲突 '+rep.kind+' · '+rep.ticks+' tick · 声望 +'+g,'g');}
+  log('海上冲突 '+rep.kind+' · '+rep.ticks+' 回合 · 声望 +'+g,'g');}
  return rep;
 }
 /* v25 黑吃黑：相遇卡里主动开打，复用逐 tick 同源战斗；我方用 selfSide()，
@@ -5026,7 +5027,7 @@ function fight(){
  if(rep.kind!=='战败'&&!noBattle(rep)){const rg=rep.kind==='大胜'?CFG.REP_WIN_BIG:(rep.kind==='险胜'?CFG.REP_WIN_SMALL:CFG.REP_WIN_HARD);
   const gain=Math.max(1,Math.round(winRep(rep,T,rg)*tM));S.rep+=gain;log('胜仗声望 +'+gain+'（'+rep.kind+' · T'+T+' · '+(e.tierLabel||'本队')+'）','g');}
  if(noBattle(rep))log('敌方撤离，未接战 · 继续航程','g');
- else log('战斗 '+rep.kind+' · '+rep.ticks+' tick · 战利品 '+rep.loot+
+ else log('战斗 '+rep.kind+' · '+rep.ticks+' 回合 · 战利品 '+rep.loot+
    (ships.length>=2?' 金（'+ships.length+' 船按战力分账，旗舰实收 '+split.self+' 金）':' 金'),'g');
  if(!noBattle(rep))awardXp(Math.round((rep.kind==='战败'?CFG.XP_LOSS:(rep.kind==='大胜'?CFG.XP_WIN:Math.round(CFG.XP_WIN*.7)))*(1+CFG.THREAT_XP*T)),'战斗 '+rep.kind);
  /* v80 胜者掠夺货物 / 败者被夺货（只影响遭遇战 fight；事件战利品与黑吃黑各自已有货物逻辑） */
@@ -7212,6 +7213,7 @@ function cloudHandleEvents(evs){
   else if(ev.kind === 'dispo_jail'){ log(who + ' 把你押去黑帆地牢 ' + (p.sentence || 0) + ' 秒', 'b'); toast('被 ' + who + ' 押进地牢'); }
   else if(ev.kind === 'garrison_break'){ log('驻守 ' + (p.port || '') + ' 被 ' + who + ' 攻破，驻守撤销', 'b'); toast(who + ' 夺走了你的驻守港'); }
   else if(ev.kind === 'team_settle'){ log('船队航程（队长 ' + who + '）结束：抵达 ' + (p.port || '—') + '，金币结算为 ' + g + ' 金', 'g'); }
+  else if(ev.kind === 'team_fight'){ log('船队并战分账（队长 ' + who + '）：' + (p.kind || '战斗') + ' · 战利品 ' + (p.loot || 0) + ' 金，你按战力份额入账 +' + g + ' 金', 'g'); toast('船队并战分账：+' + g + ' 金（队长 ' + who + '）'); }
  });
 }
 async function cloudWorldPoll(force){
