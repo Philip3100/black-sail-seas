@@ -1033,7 +1033,7 @@ EVENT_MAX:8,EVENT_BASE_SEC:14,EVENT_SPREAD:1,EVENT_MIN:3,EVENT_JITTER:.2,EVENT_R
  V98_BOUNTY_TOP:570,
  V98_REP_LOSS:.10,V98_REP_LOSS_MIN:5,
  V98_GOLD_SEIZE:.15,V98_GOLD_SEIZE_CAP:300,
- V98_JAIL_BOUNTY_MIN:80,V98_JAIL_REWARD_BASE:40,V98_JAIL_REWARD_MULT:4,V98_JAIL_REWARD_CAP:800,V98_JAIL_REWARD_REP:5,
+ V98_JAIL_BOUNTY_MIN:80,V98_JAIL_REWARD_BASE:40,V98_JAIL_REWARD_MULT:4,V98_JAIL_REWARD_CAP:500,V98_JAIL_REWARD_REP:5,
  V98_WANTED_BOARD_CAP:50,
  V98_SANC_CHANCE_BASE:.2,V98_SANC_CHANCE_STEP:.1,V98_SANC_CHANCE_CAP:.6,
  V98_SANC_MULT_W:.90,V98_SANC_MULT_E:1.05,V98_SANC_MULT_S:1.12};
@@ -3772,7 +3772,7 @@ function renderLobby(){
    ' 金）；同地点点「申请」会开确认窗，同意后才入队；「交谈」只能和同一港口的好友打招呼或打劫（异地 / 航行 / 坐牢不可交谈；船长按等级单挑，赢家抢一笔小钱、输家船长重伤——与海战重伤同一状态，可自然恢复或酒馆歇脚，同阶两败俱伤）；队伍最多 '+CFG.ALLY_MAX+' 名队友（'+(CFG.ALLY_MAX+1)+
    ' 人同行）。队长可解散队伍，队员可退出队伍。</div>';
  h+=CLOUD_MODE
-  ? '<div class="fn">联机海域：同港真人可打招呼 / 赠礼 / 打劫 / 捞人；海上同航线真人可黑吃黑（同一目标每日一次）。<br>'+btn('海 域 风 云 榜','rank',undefined,false,'','ibtn')+' <em>声望榜 · 通缉榜（悬赏 ≥80）· 全服在线 '+cloudWorld.online+' 人</em></div>'
+  ? '<div class="fn">联机海域：同港真人可打招呼 / 赠礼 / 打劫 / 捞人；海上同航线真人可黑吃黑（不限次数，打赢可押去地牢；悬赏洗白后赏金递减）。<br>'+btn('海 域 风 云 榜','rank',undefined,false,'','ibtn')+' <em>声望榜 · 通缉榜（悬赏 ≥80）· 全服在线 '+cloudWorld.online+' 人</em></div>'
     +'<div class="fn">驻守：港内 NPC 过路船每 5 分钟照常来交费（保底）；真人船长到你的驻守港，会另缴一笔过路费（意外之财）。你到真人驻守的港口也要缴费 / 武力夺港 / 绕港三选一。</div>'
     +'<div class="fn">联机组队：同港真人点「申请」→ 对方点「同意入队」→ 各自点「准备」→ 队长选点出发。出航后航程事件、遭遇战、进港关隘全部由队长一人决策，队员只读观战；到港后队长结算入账，队员准备自动重置。</div>'
   : '<div class="fn">上线前到「岛上诸事」清除演示名册：好友列表、捞人、赠送、组队、海上相遇将只认真实玩家。</div>'
@@ -5244,7 +5244,7 @@ function fight(){
 /* V98：洗白 = 当前悬赏 × 20~25%（每次在区间内随机取一个比例），点数仍封 25–80；坐牢 / 投降 / 被玩家押走同口径 */
 function wantedClearRate(){return CFG.WANTED_CLEAR_RATE+Math.random()*CFG.WANTED_CLEAR_SPAN;}
 function wantedClear(b,rate){b=Math.max(0,b||0);return Math.min(b,clampNum(Math.round(b*(rate===undefined?wantedClearRate():rate)),CFG.WANTED_CLEAR_MIN,CFG.WANTED_CLEAR_MAX));}
-/* V98 押人领赏：对方悬赏 ≥80 才发赏金 = 40 + 悬赏×4（封顶 800），领赏者名望 +5 且本次不加通缉；<80 维持旧规（通缉 +8） */
+/* V98 押人领赏：对方悬赏 ≥80 才发赏金 = 40 + 悬赏×4（封顶 500），领赏者名望 +5 且本次不加通缉；<80 维持旧规（通缉 +8） */
 function v98JailReward(b){const x=Math.max(0,b||0);return x<CFG.V98_JAIL_BOUNTY_MIN?0:Math.min(CFG.V98_JAIL_REWARD_CAP,CFG.V98_JAIL_REWARD_BASE+x*CFG.V98_JAIL_REWARD_MULT);}
 function surrenderClear(){return wantedClear(S&&S.bounty||0);}
 function cargoValue(){let v=0;GOODS.forEach(g=>{v+=(S.cargo[g]||0)*(PRICE[g]&&PRICE[g][S.port]?PRICE[g][S.port]:20);});return v;}
@@ -5611,7 +5611,7 @@ function showDispo(fid){
   const lo=wantedClear(b,CFG.WANTED_CLEAR_RATE),hi=wantedClear(b,CFG.WANTED_CLEAR_RATE+CFG.WANTED_CLEAR_SPAN);
   h+=row('选择二','<em class="bad">押去黑帆地牢</em> <em>刑期 '+sen+' 秒（30+败者悬赏×2，封顶 240），你通缉 +8（对方悬赏 '+b+' ＜'+CFG.V98_JAIL_BOUNTY_MIN+'，无赏金；入牢后其悬赏仍洗白 '+(lo===hi?lo+' 点':lo+'–'+hi+' 点')+'）</em>');
  }
- h+='<div class="fn">打赢真人后由你定他的下场：释放留个人情；关押让对方一段时间出不了海，他可以被别人 ⛓ 捞出去（捞人的钱销毁）。押的是悬赏 ≥'+CFG.V98_JAIL_BOUNTY_MIN+' 的重犯时，官府按 40+悬赏×4（封顶 800）发赏金，你名望 +'+CFG.V98_JAIL_REWARD_REP+'、本次不加通缉，对方悬赏洗白 20%–25%（封 25–80 点）。海军战败不在此列，仍按海军规则处理。</div>';
+ h+='<div class="fn">打赢真人后由你定他的下场：释放留个人情；关押让对方一段时间出不了海，他可以被别人 ⛓ 捞出去（捞人的钱销毁）。押的是悬赏 ≥'+CFG.V98_JAIL_BOUNTY_MIN+' 的重犯时，官府按 40+悬赏×4（封顶 500）发赏金，你名望 +'+CFG.V98_JAIL_REWARD_REP+'、本次不加通缉，对方悬赏洗白 20%–25%（封 25–80 点）。海军战败不在此列，仍按海军规则处理。</div>';
  h+='<div class="fn">'+btn('释放 '+esc(f.name),'dispoRel',fid,false,'','ibtn wide primary')+' '+
     btn(aw?('押去领赏 +'+aw+' 金'):('关押 '+sen+' 秒'),'dispoJail',fid,false,'','ibtn wide')+'</div></div>';
  $('modalBody').innerHTML=h;$('modal').className='on';
@@ -7489,7 +7489,7 @@ function showWanted(name){
  h += row('在线', p.online ? '<em class="ok">在线</em>' : '<em>离线</em>');
  h += row('押去地牢', '<em class="ok">打赢并押去地牢：领赏 +' + aw + ' 金、名望 +' + CFG.V98_JAIL_REWARD_REP + '（不加通缉）</em>');
  h += row('对方洗白', '押入地牢后其悬赏洗白 ' + (lo === hi ? lo + ' 点' : lo + '–' + hi + ' 点') + '（当前悬赏 20%–25%，封 25–80）');
- h += '<div class="fn">通缉榜只列悬赏 ≥' + CFG.V98_JAIL_BOUNTY_MIN + ' 的真人船长（最多 ' + CFG.V98_WANTED_BOARD_CAP + ' 条）。酒馆与海域风云榜都能看到；在海上黑吃黑或同港打劫打赢对方后，在「战败处置」里选「押去领赏」即可领赏金。</div>';
+ h += '<div class="fn">通缉榜只列悬赏 ≥' + CFG.V98_JAIL_BOUNTY_MIN + ' 的真人船长（最多 ' + CFG.V98_WANTED_BOARD_CAP + ' 条）。酒馆与海域风云榜都能看到；在海上黑吃黑打赢对方后，在「战败处置」里选「押去领赏」即可领赏金。</div>';
  h += '<div class="fn">' + btn('看完整风云榜', 'rank') + ' ' + btn('关闭', 'closeModal') + '</div></div>';
  $('modalBody').innerHTML = h; $('modal').className = 'on';
  document.body.classList.add('paneOpen'); document.body.classList.remove('rosterMode');

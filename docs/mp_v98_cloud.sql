@@ -7,12 +7,14 @@
 --   3) 战败罚则全路径（bs_fight / bs_vevent / bs_skirmish / 组队并战共用）：名望 −10%（至少 5）、被抢 15% 金币封顶 300、
 --      被夺 25% 货、坐牢再 −10% 名望；被海军 / 猎人 / 缉盗舰押走（__noGold）只走赎金不重复抢金。
 --   4) 洗白：坐牢 / 投降 / 被玩家押走，按当前悬赏 20%–25% 随机（封 25–80 点）：bs_v98_wanted_clear。bs_fight / bs_vevent / bs_dispo 全部走它。
---   5) 押人给赏：bs_dispo 押去地牢时对方悬赏 ≥80 → 领 40+悬赏×4 封顶 800 金、名望 +5、本次不加通缉；<80 维持通缉 +8。
+--   5) 押人给赏：bs_dispo 押去地牢时对方悬赏 ≥80 → 领 40+悬赏×4 封顶 500 金、名望 +5、本次不加通缉；<80 维持通缉 +8。
 --   6) 通缉榜：bs_world 的 bounty 列表改 WHERE bounty ≥ 80 ORDER BY bounty DESC LIMIT 50（酒馆与风云榜共用）。
+--   7) 黑吃黑不限次：bs_raid 取消「同一目标每日一次」（送大牢随之不限次；每次押走洗白 20%–25%，悬赏降到 80 以下即无赏金，自然收敛）。
 -- 用法：先在事务里执行本文件（或在测试号克隆上验证）后 ROLLBACK；确认无误再正式上线。
 -- 已包含 bs_encounter 新版（s20：先 bs_team_merge → __tm 传给 bs_gen_encounter）；正式上线只需整份执行本文件，无需再补补丁。
 -- 校验（V98 修复轮）：bs_v98_wanted_clear + 本文件 patch 正文（补丁尾段，逐字一致）合成 30,525 B DO 块（原文 md5 85b7336b…；base64 40,700 字 md5 c209d0b9…），经暂存表 bs_v98_stage 分片（≤1200 字/块，逐块 md5 对齐）重组 → EXECUTE → 锚点 + post-check + wanted_clear 边界 + bs_v98_rep_loss 已删 + bs_dispo 守卫（无 raid / 败场 raid / 胜场 raid / 重复处置）+ lossStreak / pen / v_enc json 表达式全部通过，末尾 RAISE EXCEPTION 'V98FIX_COMPILE_AND_GUARD_OK' 回滚；复查线上函数未变（bs_fight 仍含 0.12 * v_T、bs_vevent 仍含 v_enc_gen ->、bs_dispo 无 v_raid_at、无 bs_v98_wanted_clear / bs_v98_rep_loss），24 账号 / 3 队 / 327 事件未变，暂存表已删。
--- 注：bs_fight / bs_vevent 为线上最新版本上的锚点替换（保持其余逻辑不变），其余函数为完整定义。
+-- 校验（2026-12-20 追加 · 押人赏金封顶 500 + 黑吃黑/送牢不限次）：内联本文件的新 bs_v98_wanted_clear / bs_v98_jail_reward / bs_dispo + 文件尾 bs_raid 补丁段（从线上 pg_get_functiondef 锚点删除「同一目标每日一次」）合成 13,788 B DO 块（base64 19,284 字 md5 85c7315b…），经暂存表 bs_v98_stage 分片（≤1200 字/块，逐块 md5 对齐）重组 → EXECUTE → 行为断言：赏金 79→0 / 80→360 / 114→496 / 115 起封 500；线上 bs_raid 去限次后同目标同日 2 胜 1 负再 1 胜全部成功（ledger 同对 4 条）；送牢 3 次赏金 500 / 500 / 0（悬赏降到 20 时无赏金且自己通缉 +8）；同场重复处置被拦截 → 末尾 RAISE EXCEPTION 'V98FIX2_OK_ROLLBACK' 回滚。复查线上 bs_raid 仍含每日守卫、bs_dispo 仍无 LEAST(500)/无 v_raid_at、无 zz98 测试号，24 账号 / 3 队 / 327 事件未变，暂存表已删。
+-- 注：bs_fight / bs_vevent / bs_raid 为线上最新版本上的锚点替换（保持其余逻辑不变），其余函数为完整定义。
 
 
 /* ===== V98 新辅助函数：绝对档模型 / 制裁镜像 / 战败罚则 ===== */
@@ -214,7 +216,7 @@ END $function$;
 CREATE OR REPLACE FUNCTION public.bs_v98_jail_reward(p_b numeric)
 RETURNS bigint LANGUAGE sql IMMUTABLE SET search_path TO 'public'
 AS $function$
- SELECT CASE WHEN GREATEST(0, coalesce(p_b, 0)) < 80 THEN 0 ELSE LEAST(800, 40 + GREATEST(0, coalesce(p_b, 0)) * 4)::bigint END
+ SELECT CASE WHEN GREATEST(0, coalesce(p_b, 0)) < 80 THEN 0 ELSE LEAST(500, 40 + GREATEST(0, coalesce(p_b, 0)) * 4)::bigint END
 $function$;
 
 CREATE OR REPLACE FUNCTION public.bs_v98_seize_cargo(p_snap jsonb, p_frac double precision)
@@ -587,10 +589,10 @@ BEGIN
  v_sen := LEAST(240, GREATEST(30, 30 + round(bs_num(t.snap ->> 'bounty'))::int * 2));
  v_home := coalesce(nullif(t.snap ->> 'port', ''), '黑帆港');
  IF v_home NOT IN ('黑帆港', '渔村港', '皇家港', '东方商港') THEN v_home := '黑帆港'; END IF;
- /* V98：押走重犯（悬赏 ≥80）→ 领赏 40+悬赏×4 封顶 800、名望 +5、本次不加通缉；<80 保持旧规（通缉 +8）。
+ /* V98：押走重犯（悬赏 ≥80）→ 领赏 40+悬赏×4 封顶 500、名望 +5、本次不加通缉；<80 保持旧规（通缉 +8）。
     不论赏格，被押入地牢的真人悬赏都按 20%–25% 洗白（封 25–80 点）。 */
  IF v_tb >= 80 THEN
-  v_reward := LEAST(800, 40 + v_tb * 4);
+  v_reward := LEAST(500, 40 + v_tb * 4);
   v_rg := 5;
  END IF;
  v_clear := bs_v98_wanted_clear(v_tb);
@@ -843,7 +845,7 @@ END $function$;$v98s11$;
   EXECUTE $v98s12$CREATE OR REPLACE FUNCTION public.bs_v98_jail_reward(p_b numeric)
 RETURNS bigint LANGUAGE sql IMMUTABLE SET search_path TO 'public'
 AS $function$
- SELECT CASE WHEN GREATEST(0, coalesce(p_b, 0)) < 80 THEN 0 ELSE LEAST(800, 40 + GREATEST(0, coalesce(p_b, 0)) * 4)::bigint END
+ SELECT CASE WHEN GREATEST(0, coalesce(p_b, 0)) < 80 THEN 0 ELSE LEAST(500, 40 + GREATEST(0, coalesce(p_b, 0)) * 4)::bigint END
 $function$;$v98s12$;
   EXECUTE $v98s14$CREATE OR REPLACE FUNCTION public.bs_v98_seize_cargo(p_snap jsonb, p_frac double precision)
 RETURNS jsonb LANGUAGE plpgsql IMMUTABLE SET search_path TO 'public'
@@ -1201,10 +1203,10 @@ BEGIN
  v_sen := LEAST(240, GREATEST(30, 30 + round(bs_num(t.snap ->> 'bounty'))::int * 2));
  v_home := coalesce(nullif(t.snap ->> 'port', ''), '黑帆港');
  IF v_home NOT IN ('黑帆港', '渔村港', '皇家港', '东方商港') THEN v_home := '黑帆港'; END IF;
- /* V98：押走重犯（悬赏 ≥80）→ 领赏 40+悬赏×4 封顶 800、名望 +5、本次不加通缉；<80 保持旧规（通缉 +8）。
+ /* V98：押走重犯（悬赏 ≥80）→ 领赏 40+悬赏×4 封顶 500、名望 +5、本次不加通缉；<80 保持旧规（通缉 +8）。
     不论赏格，被押入地牢的真人悬赏都按 20%–25% 洗白（封 25–80 点）。 */
  IF v_tb >= 80 THEN
-  v_reward := LEAST(800, 40 + v_tb * 4);
+  v_reward := LEAST(500, 40 + v_tb * 4);
   v_rg := 5;
  END IF;
  v_clear := bs_v98_wanted_clear(v_tb);
@@ -1476,5 +1478,12 @@ END $function$;$v98s23$;
   v_snap := jsonb_set(v_snap, '{bounty}', to_jsonb(GREATEST(0, v_wanted - v_clear)), true);$vvn12$);
   IF position('''enemy'', v_foe);' in v_def) = 0 OR position('v_enc_gen ->' in v_def) > 0 OR position('bs_gen_encounter(v_snap, ''navyfoe''' in v_def) > 0
      THEN RAISE EXCEPTION 'V98PATCH bs_vevent post-check failed'; END IF;
+  EXECUTE v_def;
+  /* patch bs_raid：取消「同一目标每日一次」（黑吃黑 / 送大牢不限次；每次押走洗白悬赏，低于 80 即无赏金） */
+  v_def := pg_get_functiondef('public.bs_raid'::regproc);
+  IF (length(v_def) - length(replace(v_def, $vra0$IF EXISTS (SELECT 1 FROM bs_ledger WHERE kind = 'raid' AND from_name = a.name AND to_name = t.name AND created_at >= (date_trunc('day', now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai')) THEN RETURN jsonb_build_object('ok', false, 'msg', '今日已经劫过这位船长，明日请早'); END IF;$vra0$, ''))) / length($vra0$IF EXISTS (SELECT 1 FROM bs_ledger WHERE kind = 'raid' AND from_name = a.name AND to_name = t.name AND created_at >= (date_trunc('day', now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai')) THEN RETURN jsonb_build_object('ok', false, 'msg', '今日已经劫过这位船长，明日请早'); END IF;$vra0$) <> 1 THEN RAISE EXCEPTION 'V98PATCH bs_raid anchor #0 count != 1'; END IF;
+  v_def := replace(v_def, $vra0$IF EXISTS (SELECT 1 FROM bs_ledger WHERE kind = 'raid' AND from_name = a.name AND to_name = t.name AND created_at >= (date_trunc('day', now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai')) THEN RETURN jsonb_build_object('ok', false, 'msg', '今日已经劫过这位船长，明日请早'); END IF;$vra0$, '');
+  IF position('今日已经劫过这位船长' in v_def) > 0 OR position('date_trunc' in v_def) > 0 OR position('INSERT INTO bs_ledger' in v_def) = 0 OR position('''won'', false' in v_def) = 0
+     THEN RAISE EXCEPTION 'V98PATCH bs_raid post-check failed'; END IF;
   EXECUTE v_def;
 END $v98patch$;

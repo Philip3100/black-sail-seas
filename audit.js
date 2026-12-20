@@ -2938,14 +2938,15 @@ add('DK1 · V98 绝对档：牌面 = E(T)×档系数（高配/小编制/传奇�
    try{
      ok=wantedClear(0,.2)===0&&wantedClear(10,.25)===10&&wantedClear(20,.25)===20&&wantedClear(25,.2)===25&&
        wantedClear(100,.2)===25&&wantedClear(1000,.25)===80&&
-       v98JailReward(0)===0&&v98JailReward(79)===0&&v98JailReward(80)===360&&v98JailReward(121)===524&&
-       v98JailReward(190)===800&&v98JailReward(328)===800;
+       v98JailReward(0)===0&&v98JailReward(79)===0&&v98JailReward(80)===360&&v98JailReward(114)===496&&
+       v98JailReward(115)===500&&v98JailReward(121)===500&&v98JailReward(190)===500&&v98JailReward(328)===500&&
+       v98JailReward(1000)===500&&CFG.V98_JAIL_REWARD_CAP===500;
      S=makeDefaultState();
      const sc=(r)=>{S.rep=r;return v98SanctionChance();};
      ok=ok&&sc(1439)===0&&sc(1440)===0&&Math.abs(sc(1480)-.3)<1e-9&&Math.abs(sc(1520)-.4)<1e-9&&
        Math.abs(sc(1840)-.6)<1e-9&&Math.abs(sc(2200)-.6)<1e-9;
    }catch(e){ok=false;}
-   S=bak;return ok;})(),'洗白 min(悬赏, clamp(20–25%,25,80))；赏金 80→360 / 121→524 / 封 800；超档概率 0.3/0.4/封 0.6');
+   S=bak;return ok;})(),'洗白 min(悬赏, clamp(20–25%,25,80))；赏金 80→360 / 114→496 / 115 起封 500；超档概率 0.3/0.4/封 0.6');
  add('V98FIX-4 · 途中事件战战败也累计 lossStreak（进保底），胜利清零；云端战报优先服务端 pen 明细',(()=>{
    const bak=S;let ok=false;
    try{
