@@ -56,7 +56,9 @@ function runAudit(){
   '歇脚 −'+CFG.REST_GOLD+' 金回满 '+CFG.STA_REST+' 体力，最多打 '+Math.floor(CFG.STA_REST/CFG.WORK_STA)+' 工 = '+(CFG.WORK_GOLD*Math.floor(CFG.STA_REST/CFG.WORK_STA))+' 金；工钱 '+CFG.WORK_GOLD+' 金，'+CFG.STA_REGEN_SEC+' 秒回 1 点');
  add('K7 · 船长舱常驻兵力，明细含有效兵力',document.querySelector('#hud [data-r="crew"]')!==null&&typeof fleetEff==='function'&&fleetEff()>0,'常驻兵力 + 名册/有效兵力明细');
  add('K5 · 海上事件池含小艇 / 商队，同航线相遇是保底事件',EV_TYPES.indexOf('pirate')>=0&&EV_TYPES.indexOf('merchant')>=0&&EV_TYPES.indexOf('fellow')<0&&EV_TYPES.length>=12&&['derelict','whales','wreck','signal','albatross','isle'].every(t=>EV_TYPES.indexOf(t)>=0)&&typeof routeMates==='function'&&makeVoyageEvents.toString().indexOf("'meet'")>=0,EV_TYPES.length+' 类随机事件 + 必遇卡');
- add('K6 · 海盗小艇兵力小于商队',skirmishSize('pirate')<skirmishSize('merchant'),'小艇 '+skirmishSize('pirate')+' 人 / 商队 '+skirmishSize('merchant')+' 人');
+ add('K6 · V98 事件卡人数 = 实际生成敌兵数（v98SkirmishFoe，随档 3–46 人）',typeof skirmishSize==='undefined'&&typeof v98SkirmishFoe==='function'&&typeof eventCard==='function'&&
+   eventCard.toString().indexOf('v98SkirmishFoe(ev).roster.length')>=0&&eventCard.toString().indexOf('skirmishSize')<0,
+   '海盗小艇 / 商队标题直接取本卡敌兵 roster.length；旧固定 4 / 8 人作废');
  add('P1 · 8 屏各绑一张竖版场景贴图 / 商业街纯 CSS 无背景板 / 港口页按当前港换图',Object.keys(SCENES).length===9&&Object.keys(SCENES).filter(k=>k!=='street').every(k=>/_bg\.webp$/.test(SCENES[k].bg))&&SCENES.street&&SCENES.street.bg===''&&Object.keys(PORT_BG).length===4,'8 张场景 WebP 贴图 + 纯 CSS 商业街 + 4 港独立贴图');
  add('P2 · 贴图内框对位 / 铜章切场景 / 多层背景回退',FRAMES.art.length===4&&FRAMES.big.length===4&&FRAMES.btns.length===2&&typeof CSS_MULTILAYER==='string','插画舞台 / 大面板框 / 2 按钮框 + 渐变兜底');
  /* v14 页面层 */
@@ -892,18 +894,18 @@ add('W3 · 全场最大单位毛利远超军粮开销',(()=>{let gain=0;
      tunnel.toString().indexOf('CFG.TUNNEL_MAX')<0&&
      tunnel.toString().indexOf('CFG.JAIL_FLOOR')>=0;
  })(),'每次体力 −'+CFG.TUNNEL_STA+' / 士气 −'+CFG.TUNNEL_MORALE+'，'+CFG.JAIL_FLOOR+'s 下限');
- add('AY4 · 投降洗白 = 当前悬赏 × 20%–25%（封 25–80）',(()=>{
+ add('AY4 · 投降洗白 = min(当前悬赏, 悬赏 × 20%–25% 封 25–80)',(()=>{
    const bak=S;S=makeDefaultState();let ok=true;
    for(let b=0;b<=900;b+=60){S.bounty=b;const c=surrenderClear(),
-     lo=clampNum(Math.round(b*.20),CFG.WANTED_CLEAR_MIN,CFG.WANTED_CLEAR_MAX),
-     hi=clampNum(Math.round(b*.25),CFG.WANTED_CLEAR_MIN,CFG.WANTED_CLEAR_MAX);
+     lo=Math.min(b,clampNum(Math.round(b*.20),CFG.WANTED_CLEAR_MIN,CFG.WANTED_CLEAR_MAX)),
+     hi=Math.min(b,clampNum(Math.round(b*.25),CFG.WANTED_CLEAR_MIN,CFG.WANTED_CLEAR_MAX));
      if(c<lo||c>hi)ok=false;}
    S.bounty=300;const c1=surrenderClear(),c2=surrenderClear();
    S.bounty=0;const c0=surrenderClear();
    S=bak;
-   return ok&&c0===CFG.WANTED_CLEAR_MIN&&c1>=60&&c1<=75&&c2>=60&&c2<=75&&
+   return ok&&c0===0&&c1>=60&&c1<=75&&c2>=60&&c2<=75&&
      CFG.WANTED_CLEAR_RATE===.2&&CFG.WANTED_CLEAR_SPAN===.05&&CFG.WANTED_CLEAR_MIN===25&&CFG.WANTED_CLEAR_MAX===80;
- })(),'悬赏 300 → 60–75 点；悬赏 0 保底 25；上限 80（旧「不超过一次打劫 +12」的固定 10% 口径作废）');
+ })(),'悬赏 300 → 60–75 点；悬赏 0 不洗白（洗白不超过当前悬赏）；高悬赏封顶 80（旧固定 10% 口径作废）');
  add('AY5 · 事件免费粮收敛，缺粮惩罚加重',(()=>{
    const src=vevent.toString()+arrive.toString();
    return CFG.FOOD_SHORT_MORALE===5&&CFG.FOOD_SHORT_CAP===30&&
@@ -1901,11 +1903,11 @@ add('W3 · 全场最大单位毛利远超军粮开销',(()=>{let gain=0;
  add('CW2 · V98 洗白统一口径：入狱 / 投降 / 被押 = 当前悬赏 × 20%–25%（封 25–80）',
    CFG.WANTED_CLEAR_RATE===.2&&CFG.WANTED_CLEAR_SPAN===.05&&CFG.WANTED_CLEAR_MIN===25&&CFG.WANTED_CLEAR_MAX===80&&
    wantedClear(150,.2)===30&&wantedClear(150,.25)===38&&wantedClear(100,.2)===25&&wantedClear(100,.25)===25&&
-   wantedClear(1000,.25)===80&&wantedClear(0,.2)===25&&wantedClear(300,.2)===60&&wantedClear(300,.25)===75&&
+   wantedClear(1000,.25)===80&&wantedClear(0,.2)===0&&wantedClear(20,.25)===20&&wantedClear(30,.2)===25&&wantedClear(300,.2)===60&&wantedClear(300,.25)===75&&
    (()=>{for(let i=0;i<300;i++){const r=wantedClearRate();if(r<.2||r>.25)return false;}return true;})()&&
    surrenderClear.toString().indexOf('wantedClear(S')>=0&&
-   imprison.toString().indexOf('clear:clear')>=0&&renderJail.toString().indexOf('j.clear!==undefined?j.clear')>=0,
-   '150→30–38 / 300→60–75 / 100 保底 25 / 1000 封顶 80；投降 / 被押 / 坐牢同口径（旧固定 10% 作废）');
+   imprison.toString().indexOf('clear:clear')>=0&&renderJail.toString().indexOf('if(j.clear===undefined)j.clear=wantedClear(w0)')>=0,
+   '150→30–38 / 300→60–75 / 100 保底 25 / 1000 封顶 80 / 0 不洗；洗白不超过当前悬赏；投降 / 被押 / 坐牢同口径');
  add('CW3 · 缉盗舰三档固定权重：弱 25% / 强 30%（平档吃余量 45%），连败 / 残编不出强档',
    (()=>{const bak=S;let ok=false;
     try{
@@ -2897,6 +2899,70 @@ add('DK1 · V98 绝对档：牌面 = E(T)×档系数（高配/小编制/传奇�
    return hh.indexOf("p.src === 'event'")>=0 && hh.indexOf('船队事件战分账')>=0 && hh.indexOf('船队并战分账')>=0 &&
      i1>0 && i2>i1 && i1<st.indexOf("crpc('bs_team'") && st.indexOf("cloudTeam.status!=='sailing'")>=0;
  })(),'队友收到事件战分账日志/弹窗写「船队事件战分账」；普通遭遇战仍写「船队并战分账」；到港写回前先拉船队，避免旧金币覆盖云端已入账份额');
+/* V98 修复回归：人数口径 / NPC 海军 T / 制裁 T / 洗白上限 / 赏金阶梯 / 事件战连败 */
+ add('V98FIX-1 · 事件卡人数与实战敌兵同源，缉盗舰人数与 navyCardFoe 同源',(()=>{
+   const bak=S;let ok=false;
+   try{
+     S=makeDefaultState();S.demoMode=false;S.friends=[];S.salt=5;S.rep=80;S.bounty=300;S.lossStreak=0;
+     S.ship=shipData('brig');S.crew=[captainUnit()].concat(makeCrew(18,'v98f1'));
+     let okA=true;
+     ['pirate','merchant'].forEach(function(tp,idx){
+       const ev={i:idx,type:tp,seed:'v98f1|'+tp};
+       const c=eventCard(ev),n=v98SkirmishFoe(ev).roster.length;
+       if(c.title.indexOf('· '+n+' 人')<0||n<3)okA=false;
+     });
+     const evN={i:3,type:'navy',seed:'v98f1|navy'},tiN=navyCardTier(evN),fN=navyCardFoe(evN);
+     ok=okA&&navyCardCrew(tiN)===fN.roster.length&&eventCard(evN).desc.indexOf('（'+fN.roster.length+' 人）')>=0;
+   }catch(e){ok=false;}
+   S=bak;return ok;})(),'事件卡标题直接取 v98SkirmishFoe 敌兵数；navyCardCrew 与 navyCardFoe 同源');
+ add('V98FIX-2 · 航线 NPC 海军与制裁舰的档位 T 统一（卡面与实战同 T）',(()=>{
+   const bak=S;let ok=false;
+   try{
+     S=makeDefaultState();S.demoMode=false;S.friends=[];S.salt=9;S.rep=80;S.bounty=200;S.lossStreak=0;
+     S.ship=shipData('brig');S.crew=[captainUnit()].concat(makeCrew(18,'v98f2'));
+     const p={name:'海军巡逻艇',tag:'海军',kind:'navy',crew:12,shipF:.9,morale:60,maneuver:4.6};
+     S.voyage={from:'黑帆港',to:'渔村港',sea:0,start:Date.now(),at:Date.now()+60000,events:[],mates:[],npcs:[p]};
+     const ev={i:0,type:'npc',npc:0,seed:'v98f2navy'};
+     const ti=npcTier(ev,p),f=npcFoe(ev,p),T=threatOf('海军巡逻');
+     const rr=Math.abs(combatPower(f,0,'A')/(v98E(T)*ti.mult)-1)<.01;
+     const c=eventCard(ev),tin=c.desc.indexOf('T'+Math.round(T)+' 基准')>=0;
+     let encOK=false;
+     S.encounter=null;S.page='voyage';
+     encounter('劫掠',PRNG(seedFor('v98f2')),'sanction',true);
+     encOK=!!S.encounter&&S.encounter.T===CFG.FAME_TIER_MAX&&!!S.encounter.sanction;
+     ok=rr&&tin&&encOK&&npcFoe.toString().indexOf("p.kind==='navy'?'海军巡逻':'敌船'")>=0;
+   }catch(e){ok=false;}
+   S=bak;return ok;})(),'NPC 海军改用悬赏档 T 生成且卡面同 T；制裁抢掠舰 T=36（与云端一致）');
+ add('V98FIX-3 · 洗白不超过当前悬赏；押人赏金阶梯 / 制裁概率阶梯',(()=>{
+   const bak=S;let ok=false;
+   try{
+     ok=wantedClear(0,.2)===0&&wantedClear(10,.25)===10&&wantedClear(20,.25)===20&&wantedClear(25,.2)===25&&
+       wantedClear(100,.2)===25&&wantedClear(1000,.25)===80&&
+       v98JailReward(0)===0&&v98JailReward(79)===0&&v98JailReward(80)===360&&v98JailReward(121)===524&&
+       v98JailReward(190)===800&&v98JailReward(328)===800;
+     S=makeDefaultState();
+     const sc=(r)=>{S.rep=r;return v98SanctionChance();};
+     ok=ok&&sc(1439)===0&&sc(1440)===0&&Math.abs(sc(1480)-.3)<1e-9&&Math.abs(sc(1520)-.4)<1e-9&&
+       Math.abs(sc(1840)-.6)<1e-9&&Math.abs(sc(2200)-.6)<1e-9;
+   }catch(e){ok=false;}
+   S=bak;return ok;})(),'洗白 min(悬赏, clamp(20–25%,25,80))；赏金 80→360 / 121→524 / 封 800；超档概率 0.3/0.4/封 0.6');
+ add('V98FIX-4 · 途中事件战战败也累计 lossStreak（进保底），胜利清零；云端战报优先服务端 pen 明细',(()=>{
+   const bak=S;let ok=false;
+   try{
+     S=makeDefaultState();S.demoMode=false;S.friends=[];S.salt=13;S.lossStreak=0;S.gold=500;S.rep=200;
+     S.ship=shipData('sloop');S.crew=[captainUnit()];S.crew[0].hurt=true;   /* 可战 0 → 必败 */
+     const foe=buildSide(makeCrew(30,'v98f4'),30,1.8,85,4);
+     const rep=skirmish({i:1,seed:'v98f4'},0,0,foe);
+     const a=rep.kind==='战败'&&S.lossStreak===1;
+     S.lossStreak=2;S.crew=[captainUnit()].concat(makeCrew(8,'v98f4b'));
+     const weak=buildSide(makeCrew(1,'v98f4w'),1,.4,20,1);
+     const rep2=skirmish({i:2,seed:'v98f4w'},0,0,weak);
+     const b=rep2.kind!=='战败'&&S.lossStreak===0;
+     const cf=cloudFight.toString(),ft=fight.toString();
+     const c=cf.indexOf('!S.lastReport.pen')>=0&&ft.indexOf("S.encounterKind!=='海军巡逻'")>=0;
+     ok=a&&b&&c;
+   }catch(e){ok=false;}
+   S=bak;return ok;})(),'事件战败 lossStreak +1 / 胜清零（与 fight 同口径）；cloudFight 不覆盖服务端 pen');
 /* v56：巡检里会临时切页验证关隘/驻守卡，收尾把真实场景切回 S.page，避免工具面板回来后画面与状态错页 */
  try{if(typeof S!=='undefined'&&S&&S.page){render();if(typeof go==='function')go(S.page);}}catch(e){}
  return out;

@@ -10,8 +10,8 @@
 --   5) 押人给赏：bs_dispo 押去地牢时对方悬赏 ≥80 → 领 40+悬赏×4 封顶 800 金、名望 +5、本次不加通缉；<80 维持通缉 +8。
 --   6) 通缉榜：bs_world 的 bounty 列表改 WHERE bounty ≥ 80 ORDER BY bounty DESC LIMIT 50（酒馆与风云榜共用）。
 -- 用法：先在事务里执行本文件（或在测试号克隆上验证）后 ROLLBACK；确认无误再正式上线。
--- 待补（上线前必做）：线上 bs_encounter 目前仍是旧版单行定义（调用 bs_gen_encounter 时未传 __tm），制裁舰在 arrive/encounter 路径会只镜像队长单人；正式上线前需把生成器里的新版 bs_encounter（先 bs_team_merge → __tm 传给 bs_gen_encounter）一并替换（或单独补丁），本文件尚未包含该替换。
--- 校验：已在测试库分段传输（16 段 md5 一致）回滚执行通过（末尾 RAISE EXCEPTION V98_APPLY_OK_ROLLBACK），线上函数未变、临时中转表已删；本文件与 .tmp_ref/v98_patch.sql 正文一致（仅此头部注释为文档说明）。
+-- 已包含 bs_encounter 新版（s20：先 bs_team_merge → __tm 传给 bs_gen_encounter）；正式上线只需整份执行本文件，无需再补补丁。
+-- 校验（V98 修复轮）：bs_v98_wanted_clear + 本文件 patch 正文（补丁尾段，逐字一致）合成 30,525 B DO 块（原文 md5 85b7336b…；base64 40,700 字 md5 c209d0b9…），经暂存表 bs_v98_stage 分片（≤1200 字/块，逐块 md5 对齐）重组 → EXECUTE → 锚点 + post-check + wanted_clear 边界 + bs_v98_rep_loss 已删 + bs_dispo 守卫（无 raid / 败场 raid / 胜场 raid / 重复处置）+ lossStreak / pen / v_enc json 表达式全部通过，末尾 RAISE EXCEPTION 'V98FIX_COMPILE_AND_GUARD_OK' 回滚；复查线上函数未变（bs_fight 仍含 0.12 * v_T、bs_vevent 仍含 v_enc_gen ->、bs_dispo 无 v_raid_at、无 bs_v98_wanted_clear / bs_v98_rep_loss），24 账号 / 3 队 / 327 事件未变，暂存表已删。
 -- 注：bs_fight / bs_vevent 为线上最新版本上的锚点替换（保持其余逻辑不变），其余函数为完整定义。
 
 
@@ -208,19 +208,13 @@ RETURNS integer LANGUAGE plpgsql VOLATILE SET search_path TO 'public'
 AS $function$
 DECLARE b numeric := GREATEST(0, coalesce(p_b, 0)); rate double precision := 0.20::double precision + random() * 0.05::double precision;
 BEGIN
- RETURN GREATEST(25, LEAST(80, round(b * rate)::int));
+ RETURN LEAST(floor(b)::int, GREATEST(25, LEAST(80, round(b * rate)::int)));
 END $function$;
 
 CREATE OR REPLACE FUNCTION public.bs_v98_jail_reward(p_b numeric)
 RETURNS bigint LANGUAGE sql IMMUTABLE SET search_path TO 'public'
 AS $function$
  SELECT CASE WHEN GREATEST(0, coalesce(p_b, 0)) < 80 THEN 0 ELSE LEAST(800, 40 + GREATEST(0, coalesce(p_b, 0)) * 4)::bigint END
-$function$;
-
-CREATE OR REPLACE FUNCTION public.bs_v98_rep_loss(p_rep numeric)
-RETURNS numeric LANGUAGE sql IMMUTABLE SET search_path TO 'public'
-AS $function$
- SELECT CASE WHEN coalesce(p_rep, 0) <= 0 THEN 0 ELSE LEAST(p_rep, GREATEST(5, round(p_rep * 0.10))) END
 $function$;
 
 CREATE OR REPLACE FUNCTION public.bs_v98_seize_cargo(p_snap jsonb, p_frac double precision)
@@ -526,11 +520,13 @@ BEGIN
   snap := jsonb_set(snap, '{ship,dur}', to_jsonb(dur), true);
   morv := GREATEST(20, coalesce(bs_num(snap ->> 'morale'), 50) - 6);
   snap := jsonb_set(snap, '{morale}', to_jsonb(morv), true);
+  snap := jsonb_set(snap, '{lossStreak}', to_jsonb(coalesce((snap ->> 'lossStreak')::int, 0) + 1), true);
   snap := bs_logadd(snap, '海上冲突战败，耐久 −8、士气 −6', 'b');
  ELSIF no_b THEN
   snap := bs_logadd(snap, '海上冲突：对方抢先脱离，未接战', 'g');
  ELSE
   stats := jsonb_set(stats, '{wins}', to_jsonb(coalesce((stats ->> 'wins')::int, 0) + 1), true);
+  snap := jsonb_set(snap, '{lossStreak}', '0'::jsonb, true);
   g := GREATEST(2, bs_jsround(2::double precision));
   repv := coalesce(bs_num(snap ->> 'rep'), 0) + g;
   snap := jsonb_set(snap, '{rep}', to_jsonb(repv), true);
@@ -547,7 +543,7 @@ AS $function$
 DECLARE
  a bs_accounts%ROWTYPE; t bs_accounts%ROWTYPE;
  v_tname text := btrim(coalesce(p_target, '')); v_mode text := CASE WHEN p_mode = 'jail' THEN 'jail' ELSE 'release' END;
- v_sen int; v_rep bigint; v_bounty bigint; v_myrev bigint; v_trev bigint; v_home text; v_tsnap jsonb;
+ v_sen int; v_rep bigint; v_bounty bigint; v_myrev bigint; v_trev bigint; v_home text; v_tsnap jsonb; v_raid_at timestamptz;
  v_mygold bigint; v_myrep bigint; v_mybounty bigint; v_tb bigint; v_reward bigint := 0; v_rg int := 0; v_clear int := 0;
 BEGIN
  SELECT * INTO a FROM bs_accounts WHERE token_hash = encode(sha256(convert_to(coalesce(p_token, ''), 'UTF8')), 'hex') AND token_until > now();
@@ -563,6 +559,18 @@ BEGIN
  SELECT * INTO a FROM bs_accounts WHERE name = a.name;
  SELECT * INTO t FROM bs_accounts WHERE name = v_tname;
  IF t.name IS NULL OR t.snap IS NULL THEN RETURN jsonb_build_object('ok', false, 'msg', '名册里没有这位船长'); END IF;
+ /* V98 安全：处置权必须来自今天真实打赢对方的一场 bs_raid（释放 / 押走共用一次，堵住直连 bs_dispo 反复领赏刷名望） */
+ SELECT max(l.created_at) INTO v_raid_at FROM bs_ledger l
+  WHERE l.kind = 'raid' AND l.from_name = a.name AND l.to_name = v_tname
+    AND l.created_at >= (date_trunc('day', now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai')
+    AND coalesce(l.payload ->> 'won', 'true') <> 'false';
+ IF v_raid_at IS NULL THEN
+  RETURN jsonb_build_object('ok', false, 'msg', '没有可处置的战果：需先在海上打赢对方（黑吃黑）');
+ END IF;
+ IF EXISTS (SELECT 1 FROM bs_events e WHERE e.from_name = a.name AND e.to_name = v_tname
+     AND e.kind IN ('dispo_release', 'dispo_jail') AND e.created_at >= v_raid_at) THEN
+  RETURN jsonb_build_object('ok', false, 'msg', '这场战果已经处置过了');
+ END IF;
  v_rep := GREATEST(0, round(bs_num(a.snap ->> 'rep'))::bigint);
  v_bounty := GREATEST(0, round(bs_num(a.snap ->> 'bounty'))::bigint);
  v_mygold := GREATEST(0, round(bs_num(a.snap ->> 'gold'))::bigint);
@@ -830,18 +838,13 @@ RETURNS integer LANGUAGE plpgsql VOLATILE SET search_path TO 'public'
 AS $function$
 DECLARE b numeric := GREATEST(0, coalesce(p_b, 0)); rate double precision := 0.20::double precision + random() * 0.05::double precision;
 BEGIN
- RETURN GREATEST(25, LEAST(80, round(b * rate)::int));
+ RETURN LEAST(floor(b)::int, GREATEST(25, LEAST(80, round(b * rate)::int)));
 END $function$;$v98s11$;
   EXECUTE $v98s12$CREATE OR REPLACE FUNCTION public.bs_v98_jail_reward(p_b numeric)
 RETURNS bigint LANGUAGE sql IMMUTABLE SET search_path TO 'public'
 AS $function$
  SELECT CASE WHEN GREATEST(0, coalesce(p_b, 0)) < 80 THEN 0 ELSE LEAST(800, 40 + GREATEST(0, coalesce(p_b, 0)) * 4)::bigint END
 $function$;$v98s12$;
-  EXECUTE $v98s13$CREATE OR REPLACE FUNCTION public.bs_v98_rep_loss(p_rep numeric)
-RETURNS numeric LANGUAGE sql IMMUTABLE SET search_path TO 'public'
-AS $function$
- SELECT CASE WHEN coalesce(p_rep, 0) <= 0 THEN 0 ELSE LEAST(p_rep, GREATEST(5, round(p_rep * 0.10))) END
-$function$;$v98s13$;
   EXECUTE $v98s14$CREATE OR REPLACE FUNCTION public.bs_v98_seize_cargo(p_snap jsonb, p_frac double precision)
 RETURNS jsonb LANGUAGE plpgsql IMMUTABLE SET search_path TO 'public'
 AS $function$
@@ -1133,11 +1136,13 @@ BEGIN
   snap := jsonb_set(snap, '{ship,dur}', to_jsonb(dur), true);
   morv := GREATEST(20, coalesce(bs_num(snap ->> 'morale'), 50) - 6);
   snap := jsonb_set(snap, '{morale}', to_jsonb(morv), true);
+  snap := jsonb_set(snap, '{lossStreak}', to_jsonb(coalesce((snap ->> 'lossStreak')::int, 0) + 1), true);
   snap := bs_logadd(snap, '海上冲突战败，耐久 −8、士气 −6', 'b');
  ELSIF no_b THEN
   snap := bs_logadd(snap, '海上冲突：对方抢先脱离，未接战', 'g');
  ELSE
   stats := jsonb_set(stats, '{wins}', to_jsonb(coalesce((stats ->> 'wins')::int, 0) + 1), true);
+  snap := jsonb_set(snap, '{lossStreak}', '0'::jsonb, true);
   g := GREATEST(2, bs_jsround(2::double precision));
   repv := coalesce(bs_num(snap ->> 'rep'), 0) + g;
   snap := jsonb_set(snap, '{rep}', to_jsonb(repv), true);
@@ -1152,7 +1157,7 @@ AS $function$
 DECLARE
  a bs_accounts%ROWTYPE; t bs_accounts%ROWTYPE;
  v_tname text := btrim(coalesce(p_target, '')); v_mode text := CASE WHEN p_mode = 'jail' THEN 'jail' ELSE 'release' END;
- v_sen int; v_rep bigint; v_bounty bigint; v_myrev bigint; v_trev bigint; v_home text; v_tsnap jsonb;
+ v_sen int; v_rep bigint; v_bounty bigint; v_myrev bigint; v_trev bigint; v_home text; v_tsnap jsonb; v_raid_at timestamptz;
  v_mygold bigint; v_myrep bigint; v_mybounty bigint; v_tb bigint; v_reward bigint := 0; v_rg int := 0; v_clear int := 0;
 BEGIN
  SELECT * INTO a FROM bs_accounts WHERE token_hash = encode(sha256(convert_to(coalesce(p_token, ''), 'UTF8')), 'hex') AND token_until > now();
@@ -1168,6 +1173,18 @@ BEGIN
  SELECT * INTO a FROM bs_accounts WHERE name = a.name;
  SELECT * INTO t FROM bs_accounts WHERE name = v_tname;
  IF t.name IS NULL OR t.snap IS NULL THEN RETURN jsonb_build_object('ok', false, 'msg', '名册里没有这位船长'); END IF;
+ /* V98 安全：处置权必须来自今天真实打赢对方的一场 bs_raid（释放 / 押走共用一次，堵住直连 bs_dispo 反复领赏刷名望） */
+ SELECT max(l.created_at) INTO v_raid_at FROM bs_ledger l
+  WHERE l.kind = 'raid' AND l.from_name = a.name AND l.to_name = v_tname
+    AND l.created_at >= (date_trunc('day', now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai')
+    AND coalesce(l.payload ->> 'won', 'true') <> 'false';
+ IF v_raid_at IS NULL THEN
+  RETURN jsonb_build_object('ok', false, 'msg', '没有可处置的战果：需先在海上打赢对方（黑吃黑）');
+ END IF;
+ IF EXISTS (SELECT 1 FROM bs_events e WHERE e.from_name = a.name AND e.to_name = v_tname
+     AND e.kind IN ('dispo_release', 'dispo_jail') AND e.created_at >= v_raid_at) THEN
+  RETURN jsonb_build_object('ok', false, 'msg', '这场战果已经处置过了');
+ END IF;
  v_rep := GREATEST(0, round(bs_num(a.snap ->> 'rep'))::bigint);
  v_bounty := GREATEST(0, round(bs_num(a.snap ->> 'bounty'))::bigint);
  v_mygold := GREATEST(0, round(bs_num(a.snap ->> 'gold'))::bigint);
@@ -1273,6 +1290,8 @@ END $function$;$v98s23$;
     snap := bs_logadd(snap, '战败折名望 −' || v_rl::bigint || '（声望 ' || bs_jsround(v_rep_g)::bigint || '）', 'b');
    END IF;
   END IF;
+  v_rep := jsonb_set(v_rep, '{pen}', jsonb_build_object('gold', coalesce(v_v98ge, 0)::int, 'rep', coalesce(v_rl, 0)::int,
+   'repBefore', GREATEST(0, bs_jsround(v_rep0))::int, 'repAfter', GREATEST(0, bs_jsround(v_rep0 - coalesce(v_rl, 0)))::int, 'cargo', v_lost), true);
   v_dur := GREATEST(10, coalesce((snap->'ship'->>'dur')::double precision, 100) - 15);$vfn1$);
   IF (length(v_def) - length(replace(v_def, $vfo2$  v_wanted := GREATEST(0, bs_jsround(v_bounty_g))::int;
   v_sen := GREATEST(15, bs_jsround(LEAST(720, bs_jsround(60 + 4.2 * v_wanted))))::int;
@@ -1305,6 +1324,20 @@ END $function$;$v98s23$;
   snap := jsonb_set(snap, '{jail}', jsonb_build_object('sentence', v_sen, 'until', v_now + v_sen * 1000, 'lastClick', 0, 'digs', 0,
     'wanted', v_wanted, 'surrender', false, 'clear', v_clear), true);
   v_bounty_g := GREATEST(0, v_wanted - v_clear);$vfn2$);
+  IF (length(v_def) - length(replace(v_def, $vft0$ v_T := GREATEST(0, LEAST(6, coalesce((e->>'T')::int, 0)));$vft0$, ''))) / length($vft0$ v_T := GREATEST(0, LEAST(6, coalesce((e->>'T')::int, 0)));$vft0$) <> 1 THEN RAISE EXCEPTION 'V98PATCH bs_fight anchor #T count != 1'; END IF;
+  v_def := replace(v_def, $vft0$ v_T := GREATEST(0, LEAST(6, coalesce((e->>'T')::int, 0)));$vft0$, $vft1$ v_T := GREATEST(0, LEAST(36, coalesce((e->>'T')::int, 0)));$vft1$);
+  /* V98：云端战利品 / 声望 / 经验随档系数与客户端一致（0.025 / 0.03 / 0.017；档位 0–36） */
+  IF (length(v_def) - length(replace(v_def, $vfc0$ * (1 + 0.12 * v_T) * v_tm));$vfc0$, ''))) / length($vfc0$ * (1 + 0.12 * v_T) * v_tm));$vfc0$) <> 1 THEN RAISE EXCEPTION 'V98PATCH bs_fight anchor #L count != 1'; END IF;
+  v_def := replace(v_def, $vfc0$ * (1 + 0.12 * v_T) * v_tm));$vfc0$, $vfc1$ * (1 + 0.025 * v_T) * v_tm));$vfc1$);
+  IF (length(v_def) - length(replace(v_def, $vfc2$ v_rrep := GREATEST(2, bs_jsround(v_rg * (1 + 0.15 * v_T)));$vfc2$, ''))) / length($vfc2$ v_rrep := GREATEST(2, bs_jsround(v_rg * (1 + 0.15 * v_T)));$vfc2$) <> 1 THEN RAISE EXCEPTION 'V98PATCH bs_fight anchor #R count != 1'; END IF;
+  v_def := replace(v_def, $vfc2$ v_rrep := GREATEST(2, bs_jsround(v_rg * (1 + 0.15 * v_T)));$vfc2$, $vfc3$ v_rrep := GREATEST(2, bs_jsround(v_rg * (1 + 0.03 * v_T)));$vfc3$);
+  IF (length(v_def) - length(replace(v_def, $vfc4$ v_xpg := bs_jsround(v_xpg * (1 + 0.1 * v_T));$vfc4$, ''))) / length($vfc4$ v_xpg := bs_jsround(v_xpg * (1 + 0.1 * v_T));$vfc4$) <> 1 THEN RAISE EXCEPTION 'V98PATCH bs_fight anchor #X count != 1'; END IF;
+  v_def := replace(v_def, $vfc4$ v_xpg := bs_jsround(v_xpg * (1 + 0.1 * v_T));$vfc4$, $vfc5$ v_xpg := bs_jsround(v_xpg * (1 + 0.017 * v_T));$vfc5$);
+  IF position('jsonb_set(v_rep, ''{pen}''' in v_def) = 0 OR position('0.025 * v_T' in v_def) = 0 OR position('0.03 * v_T' in v_def) = 0 OR position('0.017 * v_T' in v_def) = 0
+     OR position('LEAST(36, coalesce((e->>''T'')::int, 0))' in v_def) = 0
+     OR position('0.12 * v_T' in v_def) > 0 OR position('0.15 * v_T' in v_def) > 0 OR position('0.1 * v_T' in v_def) > 0
+     OR position('LEAST(6, coalesce((e->>''T'')::int, 0))' in v_def) > 0
+     THEN RAISE EXCEPTION 'V98PATCH bs_fight post-check failed'; END IF;
   EXECUTE v_def;
   /* patch bs_vevent */
   v_def := pg_get_functiondef('public.bs_vevent'::regproc);
@@ -1371,8 +1404,16 @@ END $function$;$v98s23$;
   v_def := replace(v_def, $vvo7$    v_foe := bs_navycard_foe(v_snap, v_seed, v_ti);
     v_pc := bs_retreat_chance(v_pa,$vvo7$, $vvn7$    v_foe := bs_navycard_foe(CASE WHEN v_team THEN v_snap || jsonb_build_object('__tm', v_tmerge) ELSE v_snap END, v_seed, v_ti);
     v_pc := bs_retreat_chance(v_pa,$vvn7$);
-  IF (length(v_def) - length(replace(v_def, $vvo8$     v_enc_gen := bs_gen_encounter(v_snap, 'navyfoe', v_wx, true);$vvo8$, ''))) / length($vvo8$     v_enc_gen := bs_gen_encounter(v_snap, 'navyfoe', v_wx, true);$vvo8$) <> 1 THEN RAISE EXCEPTION 'V98PATCH bs_vevent anchor #8 count != 1'; END IF;
-  v_def := replace(v_def, $vvo8$     v_enc_gen := bs_gen_encounter(v_snap, 'navyfoe', v_wx, true);$vvo8$, $vvn8$     v_enc_gen := bs_gen_encounter(CASE WHEN v_team THEN v_snap || jsonb_build_object('__tm', v_tmerge) ELSE v_snap END, 'navyfoe', v_wx, true);$vvn8$);
+  IF (length(v_def) - length(replace(v_def, $vvo8$     v_enc_gen := bs_gen_encounter(v_snap, 'navyfoe', v_wx, true);
+     v_enc := v_enc_gen -> 'enc';$vvo8$, ''))) / length($vvo8$     v_enc_gen := bs_gen_encounter(v_snap, 'navyfoe', v_wx, true);
+     v_enc := v_enc_gen -> 'enc';$vvo8$) <> 1 THEN RAISE EXCEPTION 'V98PATCH bs_vevent anchor #8 count != 1'; END IF;
+  /* V98FIX：被咬住 = 同一张缉盗舰卡（同档 / 同敌兵；悬赏 ≥570 仍是制裁镜像），不再另抽一张普通巡逻舰（连同下一行 v_enc := v_enc_gen->'enc' 一起替换，避免 v_enc 被空值覆盖） */
+  v_def := replace(v_def, $vvo8$     v_enc_gen := bs_gen_encounter(v_snap, 'navyfoe', v_wx, true);
+     v_enc := v_enc_gen -> 'enc';$vvo8$, $vvn8$     v_enc := jsonb_build_object('kind', '海军巡逻', 'T', ROUND(v_tv)::int, 'tier', v_key,
+      'tierMult', coalesce((v_ti ->> 'mult')::double precision, 1), 'tierLabel', v_label,
+      'easyOut', false, 'espeed', 6.0, 'left', 30000, 'at', v_now, 'pinned', true,
+      'sanction', CASE WHEN coalesce(bs_num(v_snap ->> 'bounty'), 0) >= 570 THEN true ELSE NULL END,
+      'enemy', v_foe);$vvn8$);
   IF (length(v_def) - length(replace(v_def, $vvo9$     v_repb := bs_skirmish(v_snap, CASE WHEN v_team THEN v_ev || jsonb_build_object('__tm', v_tmerge) ELSE v_ev END, 0, 0, v_foe, v_now);
      v_snap := v_repb -> 'snap'; v_kind := v_repb -> 'rep' ->> 'kind';
      IF v_kind = '战败' THEN
@@ -1433,5 +1474,7 @@ END $function$;$v98s23$;
   v_snap := jsonb_set(v_snap, '{jail}', jsonb_build_object('sentence', v_sen, 'until', v_now + v_sen * 1000, 'lastClick', 0, 'digs', 0,
     'wanted', v_wanted, 'surrender', false, 'clear', v_clear), true);
   v_snap := jsonb_set(v_snap, '{bounty}', to_jsonb(GREATEST(0, v_wanted - v_clear)), true);$vvn12$);
+  IF position('''enemy'', v_foe);' in v_def) = 0 OR position('v_enc_gen ->' in v_def) > 0 OR position('bs_gen_encounter(v_snap, ''navyfoe''' in v_def) > 0
+     THEN RAISE EXCEPTION 'V98PATCH bs_vevent post-check failed'; END IF;
   EXECUTE v_def;
 END $v98patch$;
