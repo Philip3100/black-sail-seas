@@ -11,10 +11,10 @@
 | --- | --- |
 | `index.html` | 游戏本体（单文件，内联 CSS/JS；必须保留 CRLF 换行） |
 | `app.py` | 静态分发：首页 no-store、白名单分发、gzip、WebP 缓存 7 天 |
-| `audit.js` | 本地巡检（仅非线上域加载，321 项断言） |
+| `audit.js` | 本地巡检（仅非线上域加载，322 项断言） |
 | `sdk/workbuddy-cloud-sdk.js` | 同源云 SDK（账号 / 云存档 / RPC） |
 | `*_bg.webp` | 12 张场景背景（919×1976，q80，合计约 2.7 MB） |
-| `docs/mp_v8x_cloud.sql` | 各版本云端函数变更（当前库为 V89 业务函数 + V90 纯客户端字段 + V91 命名合规 `bs_name_check`/`bs_shop`/`bs_street`） |
+| `docs/mp_v8x_cloud.sql` | 各版本云端函数变更（当前库为 V89 业务函数 + V90 纯客户端字段 + V91 命名合规 `bs_name_check`/`bs_shop`/`bs_street` + V92 注册过滤 `bs_register`） |
 
 `.tmp_ref/`、`assets/`、旧 `*_bg.jpg` 已在 `.gitignore` 中排除（本地测试脚本 / 浏览器 profile / 美术原型）。
 
@@ -39,6 +39,14 @@ python app.py        # http://127.0.0.1:3000
 - **服务端**（`docs/mp_v91_cloud.sql`，已热更）：新增 `bs_name_check(p_name,p_max,p_min)`；`bs_shop` 的 open/rename/add 调它兜底（直连 RPC 也拦）；`bs_street` 公屏返回前过滤违规店名/商品名，旧版 `snap.shop` 自愈同样校验。
 - **存量清理**：`牛逼店` → `迪伦的小铺`（`牛逼`/`超牛逼` → `小玩意儿`/`精致小玩意儿`）；`黑帆海官方旗舰店` → `星瑶的小铺`；`墨竹君` 三件长句商品名改为 `竹编小船`/`旧航海图`/`船头护符`（库存、已售、价格不变）。
 - 校验：本地 audit **321/321**（新增 `V91-1`）、`_v68` 14/14、`_v69` 16/16、longfuzz×3 `fails:[]`；线上真机新号冒烟：客户端拦 2 例、直连 RPC 拦店名 5 例 + 商品名 5 例 + 改名 2 例、合法开张上架各 1 例；测试号已清。
+
+## V92 变更（2026-12-20 · 船长名合规过滤）
+
+- **为什么**：船长名在排行榜、商业街、事件播报里都是公屏内容，V91 只拦了店名/商品名，注册昵称同词表补齐。
+- **客户端**：`modNameCheck(raw,'captain')` 复用 V91 词表与归一规则；`cloudGateSubmit` 与本地 `gateSubmit` **只在注册分支**（`GATE_MODE==='reg'`）校验并采用 NFKC 归一后的名字，登录分支不拦（存量老号不会登不上）。船长名 1–12 字，至少含文字（纯数字/下划线拦截），全角字母会先归一再比对。提示占位符标明「不含违规词」。
+- **服务端**（`docs/mp_v92_cloud.sql`，已热更）：`bs_register` 在字符集检查后追加「至少含文字」与 `bs_name_check(v_name,12,1)`，直连 RPC 同样拦截；`bs_login` 未改。
+- **存量**：现有 20 个真人账号全部通过 `bs_name_check(name,12,1)`，无需改名（账号名是主键，也不应改）。
+- 校验：本地 audit **322/322**（新增 `V92-1`）、定向 14/14 与 16/16、longfuzz×3 零失败；线上新号注册冒烟（客户端拦 + 直连 `bs_register` 拦）后按条件清理测试号。
 
 ## 发布备忘
 

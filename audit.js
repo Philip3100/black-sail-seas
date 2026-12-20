@@ -2778,6 +2778,16 @@ add('DK1 · V78：牌面倍率=实际战力（高配/小编制传奇舰长都贴
      cloudShopOpen.toString().indexOf("modNameCheck(")>=0&&cloudShopRename.toString().indexOf("modNameCheck(")>=0&&
      renderStreet.toString().indexOf('须过合规检查')>=0;
  })(),'12 个违规名全拦、7 个正常名放行；本地+云端开张/改名/上架入口均先过审');
+ add('V92-1 · 注册船长名同词表过滤：违规/纯数字/超长全拦，正常名放行；仅注册拦、登录不拦',(()=>{
+   const bad=['傻逼船长','黑帆官方','旗舰店长','微信加我','fuck船长','shit队长','ＳＨＩＴ王','ｆｕｃｋ船长','12345','____','啊啊啊啊啊','LongCaptainName13'];
+   const okL=['菲利普','星瑶','CaptainJack','黑帆_01','风帆','Jack_Sparrow','a1','贝利亚大帝','竹下清叶'];
+   const badPass=[],okFail=[];
+   bad.forEach(x=>{if(modNameCheck(x,'captain').ok)badPass.push(x);});
+   okL.forEach(x=>{if(!modNameCheck(x,'captain').ok)okFail.push(x);});
+   const cs=cloudGateSubmit.toString(), gs=gateSubmit.toString();
+   const regOnly=cs.indexOf("if(GATE_MODE === 'reg'){ var nk = modNameCheck(name, 'captain')")>=0 && gs.indexOf("if(GATE_MODE==='reg'){var nk=modNameCheck(name,'captain')")>=0;
+   return badPass.length===0 && okFail.length===0 && regOnly && modNameCheck('海风小铺','shop').ok && modNameCheck('玫瑰酒','item').ok && !modNameCheck('官方旗舰店','shop').ok;
+ })(),'12 个违规/异常船长名全拦、9 个正常名放行；cloudGateSubmit 与本地 gateSubmit 均只在注册分支过滤');
 /* v56：巡检里会临时切页验证关隘/驻守卡，收尾把真实场景切回 S.page，避免工具面板回来后画面与状态错页 */
  try{if(typeof S!=='undefined'&&S&&S.page){render();if(typeof go==='function')go(S.page);}}catch(e){}
  return out;

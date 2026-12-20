@@ -626,7 +626,7 @@ body.jailmode #bagBtn,body.gated #bagBtn{display:none}
     <button class="ibtn on" id="gt-login" data-act="gmode" data-v="login">登 船</button>
     <button class="ibtn" id="gt-reg" data-act="gmode" data-v="reg">入 伍</button>
    </div>
-   <div class="gf"><label for="g-name">船长名</label><input id="g-name" maxlength="12" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="1–12 位：中文 / 字母 / 数字 / 下划线"></div>
+   <div class="gf"><label for="g-name">船长名</label><input id="g-name" maxlength="12" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="1–12 位：中文 / 字母 / 数字 / 下划线（不含违规词）"></div>
    <div class="gf"><label for="g-pass">口 令</label><input id="g-pass" type="password" maxlength="24" autocomplete="current-password" placeholder="至少 4 位"></div>
    <div class="gf" id="g-cf" style="display:none"><label for="g-pass2">再对口令</label><input id="g-pass2" type="password" maxlength="24" autocomplete="new-password" placeholder="再输一遍口令"></div>
    <button class="gchk on" id="g-rem" data-act="grem"><i></i>记住这条船 · 下次免口令自动登船</button>
@@ -3550,14 +3550,14 @@ function modNorm(raw){const t=String(raw==null?'':raw);try{return t.normalize('N
 function modLow(raw){return modNorm(raw).toLowerCase().replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g,'');}
 function modSquash(raw){return modLow(raw).replace(/[\s\-_.·•~^*+=|\\/:;,，。、！!？?@#￥$%&'"“”‘’（）()\[\]【】{}《》<>]/g,'');}
 function modNameCheck(raw,kind){
- const isShop=kind==='shop';
- const max=isShop?CFG.SHOP_NAME_MAX:CFG.SHOP_ITEM_MAX, min=isShop?CFG.SHOP_NAME_MIN:1;
- const label=isShop?'店名':'商品名';
+ const isShop=kind==='shop', isCap=kind==='captain';
+ const max=isCap?12:(isShop?CFG.SHOP_NAME_MAX:CFG.SHOP_ITEM_MAX), min=isShop?CFG.SHOP_NAME_MIN:1;
+ const label=isCap?'船长名':(isShop?'店名':'商品名');
  const name=cleanLabel(modNorm(raw),64), sq=modSquash(name);
- if(!name)return {ok:false,msg:isShop?'先给店铺起个名字':'给小物起个名字（1–'+max+' 字）'};
+ if(!name)return {ok:false,msg:isCap?'先报上船长名':(isShop?'先给店铺起个名字':'给小物起个名字（1–'+max+' 字）')};
  if(name.length<min||name.length>max)return {ok:false,msg:label+'需 '+min+'–'+max+' 个字'};
  if(!sq||sq.length<min)return {ok:false,msg:label+'不能只有符号'};
- if(!/[\u4e00-\u9fff_a-z0-9]/.test(sq)||!/[\u4e00-\u9fff_a-z]/.test(sq))return {ok:false,msg:label+'至少要有文字'};
+ if(!/[\u4e00-\u9fff_a-z0-9_]/.test(sq)||!/[\u4e00-\u9fff_a-z]/.test(sq))return {ok:false,msg:label+'至少要有文字'};
  if(/(https?:|www[.。]|[a-z0-9-]+\.(com|cn|net|org|top|xyz|icu|vip|cc|me|io|shop|app|site|club))/.test(sq))return {ok:false,msg:label+'不能带网址'};
  if(/\d{5,}/.test(sq))return {ok:false,msg:label+'不能带长串数字'};
  for(let i=0;i<MOD_WORDS.length;i++)if(sq.indexOf(MOD_WORDS[i])>=0||modLow(name).indexOf(MOD_WORDS[i])>=0)return {ok:false,msg:label+'含违规或广告用语（低俗/官方/网址等），换一个'};
@@ -6027,6 +6027,7 @@ function gateSubmit(){
  var pwd=String(($('g-pass')&&$('g-pass').value)||'').trim();
  var err=$('g-err');if(err)err.textContent='';
  if(!name){if(err)err.textContent='先报上船长名';return;}
+ if(GATE_MODE==='reg'){var nk=modNameCheck(name,'captain');if(!nk.ok){if(err)err.textContent=nk.msg;return;}name=nk.name;}
  if(!ACCT_NAME_RE.test(name)){if(err)err.textContent='船长名限 1–12 位：中文 / 字母 / 数字 / 下划线';return;}
  if(!pwd){if(err)err.textContent='口令不能为空';return;}
  if(pwd.length<4){if(err)err.textContent='口令至少 4 位';return;}
@@ -7011,6 +7012,7 @@ async function cloudGateSubmit(){
  var pwd = String(($('g-pass') && $('g-pass').value) || '').trim();
  var err = $('g-err'); if(err) err.textContent = '';
  if(!name){ if(err) err.textContent = '先报上船长名'; return; }
+ if(GATE_MODE === 'reg'){ var nk = modNameCheck(name, 'captain'); if(!nk.ok){ if(err) err.textContent = nk.msg; return; } name = nk.name; }
  if(!ACCT_NAME_RE.test(name)){ if(err) err.textContent = '船长名限 1–12 位：中文 / 字母 / 数字 / 下划线'; return; }
  if(!pwd){ if(err) err.textContent = '口令不能为空'; return; }
  if(pwd.length < 4){ if(err) err.textContent = '口令至少 4 位'; return; }
