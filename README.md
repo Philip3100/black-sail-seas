@@ -3,7 +3,7 @@
 海盗跑商 + 联机海域：纯静态单页（`index.html`）+ 轻量 Python 静态分发层（`app.py`）+ 云库函数（`docs/mp_v8x_cloud.sql`）。
 
 - 线上试玩：https://black-sail-seas.app.workbuddy.host/?sharecode=TY4X7JVTGX
-- 当前版本：**V98**（本地完成 2026-12-20，**未上线**；线上仍为 V97）
+- 当前版本：**V98**（2026-12-20 **已上线**，线上 V98 + 云库 V98；24 个真实账号 / 3 队 / 327 事件未动）
 
 ## 目录
 
@@ -14,7 +14,7 @@
 | `audit.js` | 本地巡检（仅非线上域加载，327 项断言） |
 | `sdk/workbuddy-cloud-sdk.js` | 同源云 SDK（账号 / 云存档 / RPC） |
 | `*_bg.webp` | 12 张场景背景（919×1976，q80，合计约 2.7 MB） |
-| `docs/mp_v8x_cloud.sql` | 各版本云端函数变更（当前库为 V89 业务函数 + V90 纯客户端字段 + V91 命名合规 `bs_name_check`/`bs_shop`/`bs_street` + V92 注册过滤 `bs_register`；V93–V95 纯客户端；**V96 云端 `bs_team_merge` + 并队 `bs_fight`；V97 云端 `bs_vevent` / `bs_skirmish` 事件战并队分账，均已在线执行**；**V98 云端 `bs_v98_*` 辅助函数 + 重写 `bs_foe_tier / bs_make_enemy / bs_gen_encounter / bs_navycard_foe / bs_skirmish / bs_dispo / bs_world` + `bs_fight / bs_vevent` 锚点补丁，已回滚验证、未上线**） |
+| `docs/mp_v8x_cloud.sql` | 各版本云端函数变更（当前库为 V89 业务函数 + V90 纯客户端字段 + V91 命名合规 `bs_name_check`/`bs_shop`/`bs_street` + V92 注册过滤 `bs_register`；V93–V95 纯客户端；**V96 云端 `bs_team_merge` + 并队 `bs_fight`；V97 云端 `bs_vevent` / `bs_skirmish` 事件战并队分账，均已在线执行**；**V98 云端 `bs_v98_*` 辅助函数 + 重写 `bs_foe_tier / bs_make_enemy / bs_gen_encounter / bs_encounter / bs_navycard_foe / bs_skirmish / bs_dispo / bs_world` + `bs_fight / bs_vevent / bs_raid` 锚点补丁，已于 2026-12-20 上线执行**） |
 
 `.tmp_ref/`、`assets/`、旧 `*_bg.jpg` 已在 `.gitignore` 中排除（本地测试脚本 / 浏览器 profile / 美术原型）。
 
@@ -94,7 +94,7 @@ python app.py        # http://127.0.0.1:3000
 - **校验**：云端回滚测试（克隆模板号 + 2 船 `sailing` 队，结尾 `RAISE EXCEPTION` 回滚）跑通：海盗小艇大胜战利品 72 金 → 队友 33（`floor(72×62.7/134.8)`）/ 队长 39、`team_fight.src='event'` 1 条、成员名册无 `tn|` 前缀、结果含「并队 2 船分账」；测后账号 / 队伍 / 事件 0 残留、`bs_v97_patch` 已删。本地：`_v97_directed.js` 9/9（单船不分账 / 2 船与 3 船份额守恒 / 本地 `vevent` 两船实打 / 文案 / settle 先刷新）、audit **327/327**（`CW4` 改认 V97 写法，新增 `V97-1`、`V97-2`）、`_v68` 14/14、`_v69` 16/16、longfuzz×3 零失败；五视口巡检与 V96 同基线（17 项均为框内滚动）；390/320 视口事件战分账结果卡换行正常无溢出；`index.html` 491,884 B（crlf 7652 / loneLF 0）、gzip 约 161.0 KB。
 - **未做**：海军/通缉节奏平衡与数值定标（P2/P3）只跑了模拟未改 `CFG`；E4 两拍事件未定；GitHub 未推。
 
-## V98 变更（2026-12-20 · 名望绝对档 0–36 + 制裁舰镜像 + 战败罚则 + 押人赏金 / 通缉榜，本地完成未上线；含 A→B→D→C→E 修复轮 + 黑吃黑/送牢不限次·赏金封顶 500）
+## V98 变更（2026-12-20 · 名望绝对档 0–36 + 制裁舰镜像 + 战败罚则 + 押人赏金 / 通缉榜，**已上线**；含 A→B→D→C→E 修复轮 + 黑吃黑/送牢不限次·赏金封顶 500）
 
 - **为什么**：V97 之前威胁档按「声望相对三档 + 敌战力锚定己方」随玩家一起膨胀，高阶没有绝对标尺；V98 改成 0–36 档绝对表——同档混编参考队 ×0.935 / 1.00 / 1.05，三档固定权重（弱 35% / 强 25%，平档吃余量），同档平档约五五开；名望 >36 档或悬赏 ≥570 交给镜像制裁舰压回来。
 - **规则（已实现）**：
@@ -106,9 +106,9 @@ python app.py        # http://127.0.0.1:3000
   - **押人领赏**：处置真人败者（`imprison` / `surrenderClear` / `v98JailReward`）时对方悬赏 ≥80 → 领 `40+悬赏×4`（封顶 500）金、名望 +5、本次不加通缉、对方悬赏洗白 20%–25%（封 25–80）；<80 维持原规则（通缉 +8、无赏金，对方悬赏仍洗白）；刑期 `30+败者悬赏×2`（封顶 240 秒）。酒馆通缉榜 `bounty ≥80 ORDER BY bounty DESC LIMIT 50`（`bs_world`），只列悬赏 ≥80 真人（带 在线 / 离线 / 牢里 位置）。
   - **黑吃黑 / 送大牢不限次（2026-12-20 追加）**：`bs_raid` 取消「同一目标每日一次」（此前靠它占掉当天名额，导致同一人一天只能被送一次大牢）；现在同一个人同日可反复黑吃黑、打赢即可再押去地牢/领赏。每次押走洗白 20%–25%（封 25–80），赏金门槛 ≥80：悬赏洗到 80 以下后仍可送牢但无赏金、按旧规自己通缉 +8；赏金封顶 500（`40+悬赏×4`，悬赏 ≥115 封顶）。客户端文案同步（联机海域去「每日一次」、通缉榜说明改为仅海上黑吃黑）。
 - **客户端**：`CFG` 新增 `V98_*`、`FAME_TIER_REP 40 / FAME_TIER_MAX 36`；`threatOf` 改绝对档 + 悬赏线 `v98NavyPower(b)=6×1.3^(b/25−1)`；`foeTier / tierLabel / tierRel` 改绝对档标签（斥候小队 / 本队 / 倾巢主力、巡逻艇 / 巡逻舰 / 旗舰、巡缉艇 / 缉盗舰 / 提督旗舰）与「同档 T× 基准的 N% · 实际约 r× 你的战力」；战卡、缉盗舰卡、航线 NPC 卡、坐牢页、战报文案同步；`fight`（本地）与 `cloudFight` 写入 `r.pen`（被抢金 / 折名望 / 被夺货明细）。
-- **云端**（`docs/mp_v98_cloud.sql`，107,918 B；**本地回滚验证通过，未落库**）：新增 `bs_v98_recipe / bs_v98_foe / bs_v98_sanction_foe / bs_v98_wanted_clear / bs_v98_seize_cargo`；重写 `bs_foe_tier`、`bs_make_enemy`、`bs_gen_encounter`、`bs_navycard_foe`、`bs_skirmish`、`bs_dispo`、`bs_world`；`bs_fight`（3 处）、`bs_vevent`（13 处）按线上原文锚点替换（含各段 post-check）。校验（修复轮重跑）：`bs_v98_wanted_clear`(s11) + 补丁尾段 + 断言/行为测试合成 30,525 B 的 `DO` 块（原文 md5 `85b7336b…`；base64 40,700 字 md5 `c209d0b9…`），经暂存表 `bs_v98_stage` 分片（≤1200 字/块，逐块 md5 对齐）重组 → `EXECUTE` → 锚点命中 + post-check + `wanted_clear` 边界（0→0、10→10、30→25、200/500 封 40–50/80）+ `bs_v98_rep_loss` 已删 + `bs_dispo` 守卫 SQL（无 raid 拦截 / 败场 raid 拦截 / 胜场 raid 通过 / 重复处置拦截 / 置空行为）+ `lossStreak`、`pen`、`v_enc` json 表达式 → 末尾 `RAISE EXCEPTION 'V98FIX_COMPILE_AND_GUARD_OK'` 回滚；复查线上 `bs_fight` 仍含 `0.12 * v_T`、`bs_vevent` 仍含 `v_enc_gen ->`、`bs_dispo` 无 `v_raid_at`、无 `bs_v98_wanted_clear` / `bs_v98_rep_loss`，24 账号 / 3 队 / 327 事件未变，暂存表已删。追加轮（赏金封顶 500 + `bs_raid` 去限次）另做云库回滚行为验证：`bs_v98_jail_reward` 79→0 / 80→360 / 114→496 / 115 起封 500；新 `bs_dispo` 编译且 `LEAST(500, 40 + v_tb * 4)`；线上 `bs_raid` 去限后同目标同日 4 胜 1 负全部成功、送牢 3 次赏金 500 / 500 / 0（悬赏 20 时无赏金、自己通缉 +8）、同场重复处置被拦截 → `RAISE EXCEPTION 'V98FIX2_OK_ROLLBACK'` 回滚；复查线上 `bs_raid` 仍含每日守卫、`bs_dispo` 仍无 `LEAST(500)`、无 `zz98` 测试号，24 账号 / 3 队 / 327 事件未变。
+- **云端**（`docs/mp_v98_cloud.sql`，107,918 B；**已于 2026-12-20 上线执行**：经暂存表 `bs_v98_stage` 按行分 19 块原文（逐块 md5 对齐、总 65,190 B / md5 `5a8e70c8…`）后单条 `DO` 原子 `EXECUTE`，`bs_raid` 去限次补丁同批生效）：新增 `bs_v98_recipe / bs_v98_foe / bs_v98_sanction_foe / bs_v98_wanted_clear / bs_v98_seize_cargo`；重写 `bs_foe_tier`、`bs_make_enemy`、`bs_gen_encounter`、`bs_navycard_foe`、`bs_skirmish`、`bs_dispo`、`bs_world`；`bs_fight`（3 处）、`bs_vevent`（13 处）按线上原文锚点替换（含各段 post-check）。校验（修复轮重跑）：`bs_v98_wanted_clear`(s11) + 补丁尾段 + 断言/行为测试合成 30,525 B 的 `DO` 块（原文 md5 `85b7336b…`；base64 40,700 字 md5 `c209d0b9…`），经暂存表 `bs_v98_stage` 分片（≤1200 字/块，逐块 md5 对齐）重组 → `EXECUTE` → 锚点命中 + post-check + `wanted_clear` 边界（0→0、10→10、30→25、200/500 封 40–50/80）+ `bs_v98_rep_loss` 已删 + `bs_dispo` 守卫 SQL（无 raid 拦截 / 败场 raid 拦截 / 胜场 raid 通过 / 重复处置拦截 / 置空行为）+ `lossStreak`、`pen`、`v_enc` json 表达式 → 末尾 `RAISE EXCEPTION 'V98FIX_COMPILE_AND_GUARD_OK'` 回滚；复查线上 `bs_fight` 仍含 `0.12 * v_T`、`bs_vevent` 仍含 `v_enc_gen ->`、`bs_dispo` 无 `v_raid_at`、无 `bs_v98_wanted_clear` / `bs_v98_rep_loss`，24 账号 / 3 队 / 327 事件未变，暂存表已删。追加轮（赏金封顶 500 + `bs_raid` 去限次）另做云库回滚行为验证：`bs_v98_jail_reward` 79→0 / 80→360 / 114→496 / 115 起封 500；新 `bs_dispo` 编译且 `LEAST(500, 40 + v_tb * 4)`；线上 `bs_raid` 去限后同目标同日 4 胜 1 负全部成功、送牢 3 次赏金 500 / 500 / 0（悬赏 20 时无赏金、自己通缉 +8）、同场重复处置被拦截 → `RAISE EXCEPTION 'V98FIX2_OK_ROLLBACK'` 回滚；复查线上 `bs_raid` 仍含每日守卫、`bs_dispo` 仍无 `LEAST(500)`、无 `zz98` 测试号，24 账号 / 3 队 / 327 事件未变。
   - **已含 bs_encounter**：本版 SQL 正文已包含新版 `bs_encounter`（`s20`：先 `bs_team_merge(a.name, v_snap)` → 把 `__tm` 传给 `bs_gen_encounter`）；正式上线只需整份执行 `docs/mp_v98_cloud.sql`，无需再补补丁。
-- **修复轮（A→B→D→C→E，本地已完成未上线）**：
+- **修复轮（A→B→D→C→E，已随 V98 上线）**：
   - **同档五五开 / 档位上限 / 系数对齐**：`bs_v98_wanted_clear` = `LEAST(floor(b), GREATEST(25, LEAST(80, round(b×rate))))`（洗白不超过当前悬赏）；客户端 `wantedClear(b)` 同步 `min(b, clamp(round(b×rate),25,80))`；坐牢页旧档只在 `j.clear===undefined` 时生成、不再每次渲染重掷；`bs_fight` 敌档上限 6→36（`vft0/vft1`）、敌 buff 系数 0.12/0.15/0.10 → 0.025/0.03/0.017（`vfc0..vfc5`）；删除死代码 `bs_v98_rep_loss`（云端 + 客户端）、`skirmishSize`、`v98BountyOver`。
   - **连败与战败明细**：`bs_skirmish` / 客户端 `skirmish` 战败 `lossStreak+1`、胜清零；`bs_fight` 战败段写 `pen`（gold / rep / repBefore / repAfter / cargo）；`cloudFight` 仅在战报无 `pen` 时兜底计算。
   - **`bs_dispo` 防刷校验**：每场胜仗只能处置一次——须存在今日（Asia/Shanghai 日界）对同一目标的胜场 `bs_ledger kind='raid'`（`bs_raid` 胜场写 `{taken}`、败场写 `{won:false}`），且该场之后无 `dispo_release` / `dispo_jail` 事件，否则拒绝（不存在可重复处置）；同日可反复黑吃黑，每赢一场可押一次。
@@ -116,10 +116,10 @@ python app.py        # http://127.0.0.1:3000
   - **`bs_vevent` 海军逃跑失败遭遇修复**：锚点 #8 改为整两行替换并直接 `jsonb_build_object` 构造 `v_enc`——原只替换 `bs_gen_encounter` 一行、残留的 `v_enc := v_enc_gen -> 'enc'` 会把新卡覆盖成 NULL 导致永远不生成遭遇；post-check 断言 `v_enc_gen ->` 不再存在。
   - **客户端同源**：`encounter(kind,rng,src,pinned,preset)` 支持 `preset={T,ti,enemy,sanction}`，`vevent` 海军逃跑失败传 `preset`；`navyCardCrew(ti)` 走 `v98Foe(v98E(T)×mult)`；`npcTier / npcFoe` 走 `threatOf('海军巡逻')`；事件卡标题按 `roster.length` 显示人数。
 - **校验回归（本地）**：`audit.js` **331/331**（新增 V98FIX-1..4；押人赏金断言改 115 起封 500：`v98JailReward(80)=360 / 114=496 / 115+=500`；AM12 洗白改 350 悬赏档、D1 洗白 30–38 等断言更新）；`_v68` 14/14、`_v69` 16/16、longfuzz×3 `fails:[]`、`invCount:0`；`_v98_matrix100.js` / `_v98_playtest.js` / `_v98_t90.js`（rewards `[[0,0],[79,0],[80,360],[121,500],[190,500],[328,500]]`）/ `_v98_copy_shots.js` 修复轮与追加轮后重跑通过；五视口巡检与 HEAD 逐一 diff 完全一致（17 条均为市场 / 船坞 / 大厅 / 选船既有可滚动面板长列表，无新增溢出）。
-- **范围**：`index.html` **512,793 B**（crlf 7888 / loneLF 0，gzip 173,241 B）；`audit.js`（233,397 B，gzip 74,293 B）、`docs/mp_v98_cloud.sql`（107,918 B）、`README.md`、项目记忆；`index.html.v98.bak` 留档（gitignored）。**未部署、未上传、未写生产库，线上仍 V97（24 个账号未动）**。
+- **范围**：`index.html` **512,793 B**（crlf 7888 / loneLF 0，gzip 173,241 B）；`audit.js`（233,397 B，gzip 74,293 B）、`docs/mp_v98_cloud.sql`（107,918 B）、`README.md`、项目记忆；`index.html.v98.bak` 留档（gitignored）。**已于 2026-12-20 上线**：部署 `verified: true`，shareLink 不变；线上 `/?sharecode=TY4X7JVTGX` 200、gzip 解压 512,793 B / md5 `21dbf1e933e9f8138718fcdbe21104c0` 与本地逐字节一致、`Cache-Control: no-store, no-cache, must-revalidate`；`audit.js` 233,397 B / `sdk` 60,265 B（max-age 86400）、`port_bg.webp` 194,064 B（7 天）均 200；`app.py`、未知路径 404，`docs/`、`.tmp_ref` 等 403，无 sharecode 403。线上真机冒烟 `_online_v98.js`（390×844，不写库）PASS：`CLOUD_MODE=true`、`CFG.V98_JAIL_REWARD_CAP=500`、`v98JailReward` 79→0 / 80→360 / 114→496 / 115→500 / 500→500、文案含「不限次数」「封顶 500」且无「同一目标每日一次」、`hx=0`、EXC 0 CERR 0；`crpc('bs_v98_jail_reward',{p_b:114})=496`（线上云函数已是 V98）、`bs_world` 伪 token 返回登录过期。未建测试号（24 账号 / 3 队 / 327 事件 / 320 ledger 与上线前一致）。
 
 ## 发布备忘
 
 - 非运行文件先移出到 `../_deploy_stash_vNN`，只保留：`app.py`、`index.html`、`audit.js`、`sdk/`、12 张 `*_bg.webp`。
 - 用站点部署工具发布后：`curl` 核对首页字节/md5/no-store 与 WebP 200；线上真机冒烟；按条件清理测试账号。
-- **V98 上线**：在事务里整份执行 `docs/mp_v98_cloud.sql`（已含新版 `bs_encounter` → `__tm`），再发布客户端并冒烟。
+- **V98 上线（2026-12-20 23:4x 已完成）**：云库按 `docs/mp_v98_cloud.sql` 的 `DO $v98patch$` 块（已含新版 `bs_encounter` → `__tm` 与 `bs_raid` 去限次）经 `bs_v98_stage` 分块 → 单条 `DO` 原子 `EXECUTE`（线上复核：`bs_raid` 无每日守卫 / 无 `date_trunc` md5 `4f830675…`、`bs_dispo` 含 `LEAST(500, 40 + v_tb * 4)` 与 `v_raid_at` 守卫 md5 `47746b24…`、`bs_encounter` 含 `bs_team_merge`/`v_genin`、`bs_fight` 含 `0.025 * v_T` 与 `bs_v98_wanted_clear`、`bs_vevent` 含 `bs_v98_foe`、`bs_v98_*` 14 个、暂存表已删）；随后瘦身 157 项至 `../_deploy_stash_v98` → `workbuddy_sites_deploy` → curl 核对 → 线上冒烟 → 文件搬回、删 stash 与截图。
