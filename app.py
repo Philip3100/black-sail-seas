@@ -6,10 +6,12 @@
    与本地巡检脚本 audit.js（V83：runAudit 从首页剥离，联机域不加载）；其余路径（备份、
    测试脚本、assets 设计稿、.tmp_ref、目录列表）一律 404 —— 杜绝公开目录与备份泄漏。
 3. 文本资源（html/js/json/css/svg）按 Accept-Encoding 响应 gzip，结果按 (mtime,size)
-   缓存，index.html 约 490 KB → gzip 约 165 KB（V96 文案去 tick 化（迎击/开战 + 回合）+
-   云端 bs_fight 并队结算 P0 与并队战力面板同源；V95 美术排版改版：7 张新场景插画
-   （航行/战斗/地牢/码头货栈/组队大厅/船坞/月光酒馆）+ 底部合并船长舱条 + 事件/战斗/
-   地牢改用中间金框 + 选项按钮自动换行防溢出 + 港口 7 枚圆铜章竖排；纯客户端无 SQL。
+   缓存，index.html 约 492 KB → gzip 约 161 KB（V97 事件战并队分账：云端 bs_vevent /
+   bs_skirmish 并队结算分账，本地 vevent evLoot 分账 + team_fight 文案 + 到港 settle 先
+   刷新船队；V96 文案去 tick 化（迎击/开战 + 回合）+ 云端 bs_fight 并队结算 P0 与并队
+   战力面板同源；V95 美术排版改版：7 张新场景插画（航行/战斗/地牢/码头货栈/组队大厅/
+   船坞/月光酒馆）+ 底部合并船长舱条 + 事件/战斗/地牢改用中间金框 + 选项按钮自动换行
+   防溢出 + 港口 7 枚圆铜章竖排；V97 云端 SQL 见 docs/mp_v97_cloud.sql。
    此前 V94 事件体验：保留 E1 降密度 EVENT_MAX 8 /
    EVENT_BASE_SEC 14 / SPREAD 1，撤回 V93-E3 明码标价小字（事件选项保持盲选，代价由玩家
    自己玩出规律），纯客户端无 SQL；V92 合规补丁：

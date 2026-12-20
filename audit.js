@@ -1878,7 +1878,7 @@ add('W3 · 全场最大单位毛利远超军粮开销',(()=>{let gain=0;
    'T0 44/35/21（与旧值一致）→ T6 3/49/48（旧 14/44/42）');
  add('CW4 · C 打赢缉盗舰通缉按档：弱 +2 / 平 +5 / 强 +12',
    CFG.NAVY_CARD_WANTED_WEAK===2&&CFG.NAVY_CARD_WANTED_EVEN===5&&CFG.NAVY_CARD_WANTED_STRONG===12&&
-   vevent.toString().indexOf('CFG.NAVY_CARD_WANTED_STRONG')>=0&&vevent.toString().indexOf('S.gold+=g;S.bounty+=bw')>=0,
+   vevent.toString().indexOf('CFG.NAVY_CARD_WANTED_STRONG')>=0&&vevent.toString().indexOf('evLoot(g);S.gold+=lv.self;S.bounty+=bw')>=0,
    '弱 2 / 平 5 / 强 12（旧全档 +6）');
  add('CW5 · 悬赏猎人：只拦 T≥1 孤狼；强档 / 队伍 ≥2 / T0 不触发；概率 20%+3%T',
    (()=>{const bak=S;let ok=false;
@@ -2830,6 +2830,22 @@ add('DK1 · V78：牌面倍率=实际战力（高配/小编制传奇舰长都贴
      hh.indexOf("ev.kind === 'team_fight'")>=0 && hh.indexOf('船队并战分账')>=0 &&
      selfSide.toString().indexOf('1-CFG.DECAY*(ships.length-1)')>=0;
  })(),'战前条：我方 N 船 · 并队战力（N 船合计 ×0.92）；队友收到 team_fight 事件日志+弹窗');
+/* V97：事件战并队分账 */
+ add('V97-1 · 事件战并队分账（本地）：evLoot 按战力份额分给队友、余数归旗舰，vevent 8 处战斗奖励全走 evLoot',(()=>{
+   if(typeof evLoot!=='function')return false;
+   const vs=vevent.toString(), el=evLoot.toString();
+   const nEv=(vs.match(/evLoot\(/g)||[]).length;
+   const raw=(vs.match(/S\.gold\s*\+=\s*g\s*[;)]/g)||[]).length;
+   return el.indexOf('fleetShips()')>=0 && el.indexOf('splitGold(g,powerShares(ships,0))')>=0 &&
+     el.indexOf('ships.length<2')>=0 && el.indexOf('并队 ')>=0 && nEv===8 && raw===5 &&
+     vs.indexOf('evLoot(g)')>=0 && vs.indexOf('lv.self')>=0;
+ })(),'2 船起按各船综合战力占比分金币（向下取整，余数归旗舰）；声望/通缉/货物仍归旗舰；非战斗事件 5 处不分账');
+ add('V97-2 · 云端事件战分账回执与到港结算：team_fight src=event 用「船队事件战分账」，settle 先 cloudTeamPoll(true) 再拼补丁',(()=>{
+   const hh=cloudHandleEvents.toString(), st=cloudTeamSettle.toString();
+   const i1=st.indexOf('await cloudTeamPoll(true)'), i2=st.indexOf('var patches={}');
+   return hh.indexOf("p.src === 'event'")>=0 && hh.indexOf('船队事件战分账')>=0 && hh.indexOf('船队并战分账')>=0 &&
+     i1>0 && i2>i1 && i1<st.indexOf("crpc('bs_team'") && st.indexOf("cloudTeam.status!=='sailing'")>=0;
+ })(),'队友收到事件战分账日志/弹窗写「船队事件战分账」；普通遭遇战仍写「船队并战分账」；到港写回前先拉船队，避免旧金币覆盖云端已入账份额');
 /* v56：巡检里会临时切页验证关隘/驻守卡，收尾把真实场景切回 S.page，避免工具面板回来后画面与状态错页 */
  try{if(typeof S!=='undefined'&&S&&S.page){render();if(typeof go==='function')go(S.page);}}catch(e){}
  return out;

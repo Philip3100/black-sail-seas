@@ -4452,6 +4452,14 @@ function skirmish(ev,n,shipF,foeOverride){
   log('海上冲突 '+rep.kind+' · '+rep.ticks+' 回合 · 声望 +'+g,'g');}
  return rep;
 }
+/* V97：本地航程事件战利品并队分账（多船时按各船综合战力份额分给队友，向下取整、余数归旗舰；单船原样全额）。
+   与云端 bs_vevent 的并队分账同一口径：声望/通缉/货物仍归旗舰，只有金币按份额分。 */
+function evLoot(g){
+ const ships=fleetShips();
+ if(ships.length<2)return {self:g,team:0,txt:''};
+ const sp=splitGold(g,powerShares(ships,0)),tm=Math.max(0,g-sp.self);
+ return {self:sp.self,team:tm,txt:'（并队 '+ships.length+' 船按战力分账，队友共分 '+tm+' 金，旗舰实收 '+sp.self+' 金）'};
+}
 /* v25 黑吃黑：相遇卡里主动开打，复用逐 tick 同源战斗；我方用 selfSide()，
    组队时自动把好友的船并进一支舰队（指挥衰减同 fight()），所以结伴出海不怕被劫。 */
 function raidBattle(ev){
@@ -4515,17 +4523,17 @@ function vevent(v,auto){
  if(ev.type==='pirate'){
   if(k===0){const rep=skirmish(ev,skirmishSize('pirate'),.7);
    if(noBattle(rep))msg='小艇抢先脱离，没接上舷';
-   else if(rep.kind!=='战败'){const g=40+Math.round(r()*50),w=addCargo('木材',2),c=addCargo(randGood(r),1);
-    S.gold+=g;const fg=addCargo('粮食',1);msg='打赢海盗小艇：+'+g+' 金 / 粮食 +'+fg+' / 木材 +'+w+' / 杂货 +'+c;}
+   else if(rep.kind!=='战败'){const g=40+Math.round(r()*50),lv=evLoot(g),w=addCargo('木材',2),c=addCargo(randGood(r),1);
+    S.gold+=lv.self;const fg=addCargo('粮食',1);msg='打赢海盗小艇：+'+g+' 金 / 粮食 +'+fg+' / 木材 +'+w+' / 杂货 +'+c+lv.txt;}
    else msg='小艇虽小，这回没打赢';}
   else if(k===2){if(S.gold<30){toast('金币不足');return;}S.gold-=30;msg='交涉 −30 金，小艇放行';}
   else msg='绕开小艇，无收益';
  }else if(ev.type==='merchant'){
   if(k===0){const rep=skirmish(ev,skirmishSize('merchant'),.9);
    if(noBattle(rep))msg='商队抢先脱离，没接上舷';
-   else if(rep.kind!=='战败'){const g=dimRaid(120+Math.round(r()*100)),c=addCargo(randGood(r),3);
-    const mg=winRep(rep,0,CFG.REP_MERCHANT_WIN);S.gold+=g;S.bounty+=6;S.rep+=mg;
-    msg='抢下商队：+'+g+' 金 / 货物 +'+c+' / 通缉 +6 / 声望 +'+mg;}
+   else if(rep.kind!=='战败'){const g=dimRaid(120+Math.round(r()*100)),lv=evLoot(g),c=addCargo(randGood(r),3);
+    const mg=winRep(rep,0,CFG.REP_MERCHANT_WIN);S.gold+=lv.self;S.bounty+=6;S.rep+=mg;
+    msg='抢下商队：+'+g+' 金 / 货物 +'+c+' / 通缉 +6 / 声望 +'+mg+lv.txt;}
    else msg='商队护住了货，你吃了败仗';}
   else if(k===1){S.rep+=4;msg='放行商队，声望 +4';}
   else{if(S.gold<80){toast('金币不足');return;}S.gold-=80;const c=addCargo(randGood(r),2);msg='交易 −80 金，货物 +'+c;}
@@ -4552,7 +4560,7 @@ function vevent(v,auto){
    else{const ti=npcTier(ev,p),rep=skirmish(ev,0,0,npcFoe(ev,p));
     if(rep.kind==='战败')msg='没打过 '+p.name+'（'+ti.label+'）：耐久 −8 / 士气 −6';
     else if(noBattle(rep))msg=p.name+'（'+ti.label+'）抢先脱离，没接上舷';
-    else{const g=Math.round((30+Math.round(r()*50))*ti.mult);S.gold+=g;msg='打赢 '+p.name+'（'+ti.label+'）：+'+g+' 金（声望已由海上冲突结算）';}}
+    else{const g=Math.round((30+Math.round(r()*50))*ti.mult),lv=evLoot(g);S.gold+=lv.self;msg='打赢 '+p.name+'（'+ti.label+'）：+'+g+' 金（声望已由海上冲突结算）'+lv.txt;}}
   }else{
    const pirate=isNpcPirate(p),aggro=pirate&&npcPirateAggro(ev,p);
    if(aggro&&k!==2){
@@ -4561,7 +4569,7 @@ function vevent(v,auto){
     const lead=(k===1?'你刚开口打招呼，':'你没搭理他们，')+p.name+'（'+ti.label+'）却不讲武德，率先扑了上来：';
     if(rep.kind==='战败')msg=lead+'没打过（'+ti.label+'）：耐久 −8 / 士气 −6';
     else if(noBattle(rep))msg=lead+'对方抢先脱离，没接上舷';
-    else{const g=Math.round((30+Math.round(r()*50))*ti.mult);S.gold+=g;msg=lead+'打赢（'+ti.label+'）：+'+g+' 金（声望已由海上冲突结算）';}
+    else{const g=Math.round((30+Math.round(r()*50))*ti.mult),lv=evLoot(g);S.gold+=lv.self;msg=lead+'打赢（'+ti.label+'）：+'+g+' 金（声望已由海上冲突结算）'+lv.txt;}
    }
    else if(k===0)msg='绕开 '+p.name+'，各自赶路';
    else if(k===1){
@@ -4575,7 +4583,7 @@ function vevent(v,auto){
     const ti=npcTier(ev,p),rep=skirmish(ev,0,0,npcFoe(ev,p));
     if(rep.kind==='战败')msg='没打过 '+p.name+'（'+ti.label+'）：耐久 −8 / 士气 −6';
     else if(noBattle(rep))msg=p.name+'（'+ti.label+'）抢先脱离，没接上舷';
-    else{const g=Math.round((30+Math.round(r()*50))*ti.mult);S.gold+=g;msg='打赢 '+p.name+'（'+ti.label+'）：+'+g+' 金（声望已由海上冲突结算）';}
+    else{const g=Math.round((30+Math.round(r()*50))*ti.mult),lv=evLoot(g);S.gold+=lv.self;msg='打赢 '+p.name+'（'+ti.label+'）：+'+g+' 金（声望已由海上冲突结算）'+lv.txt;}
    }
   }
  }else if(ev.type==='navy'){
@@ -4596,16 +4604,16 @@ function vevent(v,auto){
      const rep=skirmish(ev,0,0,foe);
      if(rep.kind==='战败'){msg='逃跑没赌中（士气 −'+CFG.RETREAT_FAIL_MORALE+'），没打过'+hn+'，被押去官府领赏';ev.done=true;
       log('航程事件：navy → 悬赏猎人战败被押','b');imprison();return;}
-     const g=CFG.HUNTER_GOLD_BASE+CFG.HUNTER_GOLD_T*T;S.gold+=g;S.rep+=CFG.HUNTER_REP;S.bounty+=CFG.HUNTER_WANTED;
-     msg='逃跑没赌中，回头打赢'+hn+'：夺回赏金袋 '+g+' 金 / 声望 +'+CFG.HUNTER_REP+' / 通缉 +'+CFG.HUNTER_WANTED;
+     const g=CFG.HUNTER_GOLD_BASE+CFG.HUNTER_GOLD_T*T,lv=evLoot(g);S.gold+=lv.self;S.rep+=CFG.HUNTER_REP;S.bounty+=CFG.HUNTER_WANTED;
+     msg='逃跑没赌中，回头打赢'+hn+'：夺回赏金袋 '+g+' 金 / 声望 +'+CFG.HUNTER_REP+' / 通缉 +'+CFG.HUNTER_WANTED+lv.txt;
     }
    }else{
     const rep=skirmish(ev,0,0,hunterFoe(ev));
     if(rep.kind==='战败'){msg='没打过'+hn+'，被押去官府领赏';ev.done=true;
      log('航程事件：navy → 悬赏猎人战败被押','b');imprison();return;}
     else if(noBattle(rep))msg=hn+'抢先脱离，没接上舷';
-    else{const g=CFG.HUNTER_GOLD_BASE+CFG.HUNTER_GOLD_T*T;S.gold+=g;S.rep+=CFG.HUNTER_REP;S.bounty+=CFG.HUNTER_WANTED;
-     msg='打赢'+hn+'：夺回赏金袋 '+g+' 金 / 声望 +'+CFG.HUNTER_REP+' / 通缉 +'+CFG.HUNTER_WANTED;}
+    else{const g=CFG.HUNTER_GOLD_BASE+CFG.HUNTER_GOLD_T*T,lv=evLoot(g);S.gold+=lv.self;S.rep+=CFG.HUNTER_REP;S.bounty+=CFG.HUNTER_WANTED;
+     msg='打赢'+hn+'：夺回赏金袋 '+g+' 金 / 声望 +'+CFG.HUNTER_REP+' / 通缉 +'+CFG.HUNTER_WANTED+lv.txt;}
    }
   }else if(k===0){
    const rep=skirmish(ev,0,0,navyCardFoe(ev)),cname='缉盗舰（'+ti.label+'）';
@@ -4614,9 +4622,9 @@ function vevent(v,auto){
     log('航程事件：navy → 战败被押','b');imprison();return;}
    else if(noBattle(rep))msg=cname+'抢先脱离，没接上舷';
    else{const m=ti.key==='strong'?1.5:(ti.key==='weak'?.8:1);
-    const g=dimRaid(Math.round((120+Math.round(r()*80))*m));S.gold+=g;S.bounty+=bw;
+    const g=dimRaid(Math.round((120+Math.round(r()*80))*m)),lv=evLoot(g);S.gold+=lv.self;S.bounty+=bw;
     const rb=ti.key==='strong'?3:(ti.key==='even'?1:0);S.rep+=rb;
-    msg='打赢'+cname+'：缴获 '+g+' 金 / 通缉 +'+bw+(rb?' / 声望 +'+rb:'')+'（声望已由海上冲突结算）';}
+    msg='打赢'+cname+'：缴获 '+g+' 金 / 通缉 +'+bw+(rb?' / 声望 +'+rb:'')+'（声望已由海上冲突结算）'+lv.txt;}
   }else if(k===1){
    const cname='缉盗舰（'+ti.label+'）',r2=navySurrenderAt(threatOf('海军巡逻'));
    msg='向'+cname+'投降：缴 '+r2.fine+' 金 / 没收 '+r2.lost+' 份货，被押回出发港';
@@ -7051,6 +7059,10 @@ async function cloudTeamDepart(){
 async function cloudTeamSettle(port){
  if(!CLOUD_MODE||!cloudToken||!cloudTeam||!cloudTeam.isLeader)return;
  if(cloudTeam.status!=='sailing')return;
+ /* V97：先拉一次船队刷新成员金币/名册（并队战斗、事件战分账由云端直接写回各自账号；
+   不刷新就把队长客户端旧值当 settle 补丁会覆盖掉服务端已入账的份额） */
+ try{ await cloudTeamPoll(true); }catch(e){}
+ if(!cloudTeam||cloudTeam.status!=='sailing')return;
  var patches={};
  (S.lobby&&S.lobby.members||[]).forEach(function(m){
   if(m.id==='self'||!m.cloudName)return;
@@ -7213,7 +7225,7 @@ function cloudHandleEvents(evs){
   else if(ev.kind === 'dispo_jail'){ log(who + ' 把你押去黑帆地牢 ' + (p.sentence || 0) + ' 秒', 'b'); toast('被 ' + who + ' 押进地牢'); }
   else if(ev.kind === 'garrison_break'){ log('驻守 ' + (p.port || '') + ' 被 ' + who + ' 攻破，驻守撤销', 'b'); toast(who + ' 夺走了你的驻守港'); }
   else if(ev.kind === 'team_settle'){ log('船队航程（队长 ' + who + '）结束：抵达 ' + (p.port || '—') + '，金币结算为 ' + g + ' 金', 'g'); }
-  else if(ev.kind === 'team_fight'){ log('船队并战分账（队长 ' + who + '）：' + (p.kind || '战斗') + ' · 战利品 ' + (p.loot || 0) + ' 金，你按战力份额入账 +' + g + ' 金', 'g'); toast('船队并战分账：+' + g + ' 金（队长 ' + who + '）'); }
+  else if(ev.kind === 'team_fight'){ var isEv = (p.src === 'event'), tf = isEv ? '船队事件战分账' : '船队并战分账'; log(tf + '（队长 ' + who + '）：' + (p.kind || '战斗') + ' · 战利品 ' + (p.loot || 0) + ' 金，你按战力份额入账 +' + g + ' 金', 'g'); toast(tf + '：+' + g + ' 金（队长 ' + who + '）'); }
  });
 }
 async function cloudWorldPoll(force){

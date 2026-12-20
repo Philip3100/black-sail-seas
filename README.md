@@ -3,7 +3,7 @@
 海盗跑商 + 联机海域：纯静态单页（`index.html`）+ 轻量 Python 静态分发层（`app.py`）+ 云库函数（`docs/mp_v8x_cloud.sql`）。
 
 - 线上试玩：https://black-sail-seas.app.workbuddy.host/?sharecode=TY4X7JVTGX
-- 当前版本：**V96**（本地完成，未上线）
+- 当前版本：**V97**（已上线 2026-12-20）
 
 ## 目录
 
@@ -11,10 +11,10 @@
 | --- | --- |
 | `index.html` | 游戏本体（单文件，内联 CSS/JS；必须保留 CRLF 换行） |
 | `app.py` | 静态分发：首页 no-store、白名单分发、gzip、WebP 缓存 7 天 |
-| `audit.js` | 本地巡检（仅非线上域加载，325 项断言） |
+| `audit.js` | 本地巡检（仅非线上域加载，327 项断言） |
 | `sdk/workbuddy-cloud-sdk.js` | 同源云 SDK（账号 / 云存档 / RPC） |
 | `*_bg.webp` | 12 张场景背景（919×1976，q80，合计约 2.7 MB） |
-| `docs/mp_v8x_cloud.sql` | 各版本云端函数变更（当前库为 V89 业务函数 + V90 纯客户端字段 + V91 命名合规 `bs_name_check`/`bs_shop`/`bs_street` + V92 注册过滤 `bs_register`；V93–V95 纯客户端；**V96 云端 `bs_team_merge` + 并队 `bs_fight`，已在线执行**） |
+| `docs/mp_v8x_cloud.sql` | 各版本云端函数变更（当前库为 V89 业务函数 + V90 纯客户端字段 + V91 命名合规 `bs_name_check`/`bs_shop`/`bs_street` + V92 注册过滤 `bs_register`；V93–V95 纯客户端；**V96 云端 `bs_team_merge` + 并队 `bs_fight`；V97 云端 `bs_vevent` / `bs_skirmish` 事件战并队分账，均已在线执行**） |
 
 `.tmp_ref/`、`assets/`、旧 `*_bg.jpg` 已在 `.gitignore` 中排除（本地测试脚本 / 浏览器 profile / 美术原型）。
 
@@ -84,6 +84,15 @@ python app.py        # http://127.0.0.1:3000
 - **未做（留待下轮）**：联机「事件战」仍由 `bs_vevent` 按队长单船结算，队友不参与事件战也不分事件战利品（P1 下半 `事件战分账` 需要改造 22.8 KB 的 `bs_vevent` 主流程，未改）；海军/通缉节奏与数值定标本轮只跑了矩阵与刑期表（见下），未动 CFG 数值。
 - **定标矩阵（`_cal_v96.js`，160 seeds/格，8 人 × 二阶兵）**：R=0.70 胜率 1 船 67.5% → 5 船 83.1%；R=1.00 各船数 40.6%–51.9%；R=1.35 胜率 5%–31.9%（敌方人数取整造成非单调）。刑期：通缉 80 → 396 秒 / 赎金 792；120 → 564 秒 / 1128；150+ → 封顶 720 秒 / 1440。海军拦截（单船）：通缉 0 → 35%，80（×2）→ 95% 封顶，120（×3）→ 95%；3 船 80 → 78.8%。组队并战后海军敌人仍按单船锚定，2 船有效兵力 ≈1.84×、3 船 ≈2.76×，是「组队打不过海军」的直接修复。
 - **校验**：云端用测试号（克隆模板号，事务内回滚）跑通 `bs_fight` 并队：2 船合并后 `eff = tot×0.92`、大胜战利品 544 金 → 队友 250 / 队长 294、队友名册 50→48（伤亡写回、`tn|` 前缀还原）、`team_fight` 事件 1 条、战报含「回合」且无 `tick`；测试数据已全部回滚（账号 / 队伍 / 事件 0 残留），`bs_v96_patch` 中转表已删除；单船分支未变。本地：audit **325/325**（新增 `V96-1`、`V96-2`）、`_v68` 14/14、`_v69` 16/16、longfuzz×3 零失败；390/320 视口并队战斗面板探针无越界/无溢出；`index.html` 490,683 B（crlf 7640 / loneLF 0）、gzip 约 161.0 KB。
+
+## V97 变更（2026-12-20 · 事件战并队分账 + 并队文案，已上线）
+
+- **P1 下半：事件战并队分账**（`docs/mp_v97_cloud.sql`，已在线热更；`bs_skirmish` prosrc 5,127 字符 / `bs_vevent` prosrc 27,105 字符）：
+  - 云端 `bs_skirmish` 识别 `p_ev.__tm`（`bs_team_merge` 的合并结果）：船队 ≥2 船时用合并名册、`eff = 总兵力 ×(1−0.08×(n−1))`、加权船体系数/士气/机动交给 `bs_resolve_battle` 结算，战报里队友船员 id 带 `tn|成员名|` 前缀；单船与普通遭遇战路径不变。
+  - 云端 `bs_vevent` 开场先 `bs_team_merge(队长名, 快照)`：7 处 `bs_skirmish` 调用改为并队结算（海盗小艇 / 商队 / NPC / 悬赏猎人 / 缉盗舰三档）；胜利后按 `bs_team_merge` 返回的各船 `power` 份额把本次事件战利品分给非旗舰船：读成员账号（`FOR UPDATE`）、从战报名册剥离 `tn|成员|` 前缀回写伤亡（`bs_sync_crew`）、`floor(战利品 × power/powtot)` 入账成员金币并存档（rev+1），同时写 `bs_events(kind='team_fight', payload={gold,loot,kind,src:'event'})`；队长拿 `战利品 − 已分队友`，结果文案追加「（并队 N 船分账：队友按战力份额共分 X 金，余 Y 金归你）」。战败/敌方撤离只回写伤亡不分账；声望/通缉/缴获/入狱仍归队长；单船行为与 V96 一致。
+- **客户端**：本地 `vevent` 8 处战斗奖励统一走 `evLoot(g)`（`fleetShips()` + `splitGold(g,powerShares(ships,0))`，2 船起分、余数归旗舰，结果文案追加「（并队 N 船按战力分账，队友共分 X 金，旗舰实收 Y 金）」；5 处非战斗事件奖励不分账）；`cloudHandleEvents` 的 `team_fight` 按 `payload.src==='event'` 区分文案「船队事件战分账」/「船队并战分账」；`cloudTeamSettle` 拼 settle 补丁前先 `await cloudTeamPoll(true)` 刷新成员金币与名册，避免队长旧快照覆盖云端已入账的事件战份额（刷新后队伍已不在航行则直接退出）。
+- **校验**：云端回滚测试（克隆模板号 + 2 船 `sailing` 队，结尾 `RAISE EXCEPTION` 回滚）跑通：海盗小艇大胜战利品 72 金 → 队友 33（`floor(72×62.7/134.8)`）/ 队长 39、`team_fight.src='event'` 1 条、成员名册无 `tn|` 前缀、结果含「并队 2 船分账」；测后账号 / 队伍 / 事件 0 残留、`bs_v97_patch` 已删。本地：`_v97_directed.js` 9/9（单船不分账 / 2 船与 3 船份额守恒 / 本地 `vevent` 两船实打 / 文案 / settle 先刷新）、audit **327/327**（`CW4` 改认 V97 写法，新增 `V97-1`、`V97-2`）、`_v68` 14/14、`_v69` 16/16、longfuzz×3 零失败；五视口巡检与 V96 同基线（17 项均为框内滚动）；390/320 视口事件战分账结果卡换行正常无溢出；`index.html` 491,884 B（crlf 7652 / loneLF 0）、gzip 约 161.0 KB。
+- **未做**：海军/通缉节奏平衡与数值定标（P2/P3）只跑了模拟未改 `CFG`；E4 两拍事件未定；GitHub 未推。
 
 ## 发布备忘
 
