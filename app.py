@@ -6,11 +6,13 @@
    与本地巡检脚本 audit.js（V83：runAudit 从首页剥离，联机域不加载）；其余路径（备份、
    测试脚本、assets 设计稿、.tmp_ref、目录列表）一律 404 —— 杜绝公开目录与备份泄漏。
 3. 文本资源（html/js/json/css/svg）按 Accept-Encoding 响应 gzip，结果按 (mtime,size)
-   缓存，index.html 约 456 KB → gzip 约 155 KB（V92 合规补丁：在 V91「商业街店名/商品名过审
-   （客户端 modNameCheck + 云端 bs_name_check / bs_shop / bs_street）」基础上——注册船长名
-   同样过审：客户端 cloudGateSubmit / gateSubmit 仅在注册分支用 modNameCheck(name,'captain')
-   拦截（1–12 字，与店名/商品名同一词表；登录不拦，老号不会被锁），云端 bs_register 服务端
-   复用 bs_name_check(v_name,12,1) 兜底，并拒绝纯数字/纯下划线船长名（防直连 RPC）。
+   缓存，index.html 约 459 KB → gzip 约 156 KB（V93 事件体验：随机事件降密度 EVENT_MAX 8 /
+   EVENT_BASE_SEC 14 / SPREAD 1，选项按钮下加定性代价小字，纯客户端无 SQL；V92 合规补丁：
+   在 V91「商业街店名/商品名过审（客户端 modNameCheck + 云端 bs_name_check / bs_shop /
+   bs_street）」基础上——注册船长名同样过审：客户端 cloudGateSubmit / gateSubmit 仅在注册
+   分支用 modNameCheck(name,'captain') 拦截（1–12 字，与店名/商品名同一词表；登录不拦，老号
+   不会被锁），云端 bs_register 服务端复用 bs_name_check(v_name,12,1) 兜底，并拒绝纯数字/
+   纯下划线船长名（防直连 RPC））。
 4. 场景 WebP 强缓存 7 天（URL 自带 ?v= 版本串，换图时递增即可失效）；云 SDK 与 audit.js
    缓存 1 天；页面按需只加载当前场景一张图（本地首屏 2 个请求：html + port_bg.webp +
    本地巡检 audit.js；联机域首屏 html + SDK）。

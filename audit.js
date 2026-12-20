@@ -61,7 +61,7 @@ function runAudit(){
  add('P2 · 贴图内框对位 / 铜章切场景 / 多层背景回退',FRAMES.art.length===4&&FRAMES.big.length===4&&FRAMES.btns.length===2&&typeof CSS_MULTILAYER==='string','插画舞台 / 大面板框 / 2 按钮框 + 渐变兜底');
  /* v14 页面层 */
  add('L1 · 船队事件决策权只在队长（队员视角被拦截）',(()=>{const bak=S.lobby;S.lobby={leader:'self',view:'mate',members:[{id:'self'}]};const r=isFleetLeader()===false;S.lobby={leader:'self',view:'leader',members:[{id:'self'}]};const r2=isFleetLeader()===true;S.lobby=bak;return r&&r2;})(),'vevent 前置校验 isFleetLeader()');
- add('L2 · 长航程随机事件均值更高且数量浮动（不固定 8 件）',CFG.EVENT_MAX>=12&&typeof eventCount==='function'&&eventCount(90,'l2a')>=eventCount(30,'l2b'),'90s 均值 '+Math.round(90/CFG.EVENT_BASE_SEC)+' / 30s 均值 '+Math.round(30/CFG.EVENT_BASE_SEC)+'，封顶 '+CFG.EVENT_MAX);
+ add('L2 · 长航程随机事件均值更高且数量浮动（不固定 8 件）',CFG.EVENT_MAX>=8&&typeof eventCount==='function'&&eventCount(90,'l2a')>=eventCount(30,'l2b'),'90s 均值 '+Math.round(90/CFG.EVENT_BASE_SEC)+' / 30s 均值 '+Math.round(30/CFG.EVENT_BASE_SEC)+'，封顶 '+CFG.EVENT_MAX);
  add('M1 · 战力随兵力/船舰/士气单调上升',(()=>{const a=buildSide(makeCrew(12,'m'),12,1.0,50,4);
   const b=buildSide(makeCrew(12,'m'),12,1.4,50,4),c=buildSide(makeCrew(12,'m'),12,1.0,80,4);
   return combatPower(b,0,'A')>combatPower(a,0,'A')&&combatPower(c,0,'A')>combatPower(a,0,'A');})(),'船舰系数 / 士气系数同向生效');
@@ -1704,8 +1704,8 @@ add('W3 · 全场最大单位毛利远超军粮开销',(()=>{let gain=0;
    renderSailing.toString().indexOf('个事件')<0&&renderSailing.toString().indexOf('尚有')<0&&
    arrive.toString().indexOf('个事件')<0&&arrive.toString().indexOf('有些海上事件')>=0,
    '玩家只看到「剩余 X 秒」和逐张出现的事件卡');
- add('CG8 · 每趟事件数量浮动（60s 约 6–10 / 90s 封顶 12），间隔抖动、同类最多 2 张',
-   CFG.EVENT_MAX===12&&CFG.EVENT_BASE_SEC===8&&CFG.EVENT_SPREAD===2&&CFG.EVENT_MIN===3&&
+ add('CG8 · 每趟事件数量浮动（60s 约 3–5 / 90s 约 5–7，封顶 8），间隔抖动、同类最多 2 张',
+   CFG.EVENT_MAX===8&&CFG.EVENT_BASE_SEC===14&&CFG.EVENT_SPREAD===1&&CFG.EVENT_MIN===3&&
    CFG.EVENT_JITTER===.2&&CFG.EVENT_REPEAT_CAP===2&&
    (()=>{const a=[],b=[];for(let i=0;i<40;i++){a.push(eventCount(60,'cg8a'+i));b.push(eventCount(90,'cg8b'+i));}
     const hiA=Math.max.apply(null,a),loA=Math.min.apply(null,a),hiB=Math.max.apply(null,b),loB=Math.min.apply(null,b);
@@ -1713,7 +1713,7 @@ add('W3 · 全场最大单位毛利远超军粮开销',(()=>{let gain=0;
     bg.forEach(e=>{cnt[e.type]=(cnt[e.type]||0)+1;});
     const capOk=Object.keys(cnt).every(k=>cnt[k]<=2);
     return loA>=CFG.EVENT_MIN&&hiA<=CFG.EVENT_MAX&&loB>=CFG.EVENT_MIN&&hiB<=CFG.EVENT_MAX&&
-      hiA-loA>=2&&new Set(a).size>=3&&hiB>=11&&capOk;})()&&
+      hiA-loA>=2&&new Set(a).size>=3&&hiB>=7&&loB<=5&&capOk;})()&&
    rerouteVoyage.toString().indexOf('eventCount(sec,S.salt)')>=0&&sailTo.toString().indexOf('eventCount(sec,S.salt)')>=0,
    '60s / 90s 数量随机浮动、封顶 '+CFG.EVENT_MAX+'、同类 ≤2');
  add('CG9 · 四级船 9 项数据逐级严格递增，航速 7.0 / 7.2 / 7.4 / 7.6',
@@ -2788,6 +2788,38 @@ add('DK1 · V78：牌面倍率=实际战力（高配/小编制传奇舰长都贴
    const regOnly=cs.indexOf("if(GATE_MODE === 'reg'){ var nk = modNameCheck(name, 'captain')")>=0 && gs.indexOf("if(GATE_MODE==='reg'){var nk=modNameCheck(name,'captain')")>=0;
    return badPass.length===0 && okFail.length===0 && regOnly && modNameCheck('海风小铺','shop').ok && modNameCheck('玫瑰酒','item').ok && !modNameCheck('官方旗舰店','shop').ok;
  })(),'12 个违规/异常船长名全拦、9 个正常名放行；cloudGateSubmit 与本地 gateSubmit 均只在注册分支过滤');
+ add('V93-1 · 事件降密度（E1）：90s 航程随机 5–7 张（封顶 8），60s 3–5 张，抖动/同类上限不变',(()=>{
+   const a=[],b=[];for(let i=0;i<80;i++){a.push(eventCount(60,'v93a'+i));b.push(eventCount(90,'v93b'+i));}
+   const A={min:Math.min.apply(null,a),max:Math.max.apply(null,a)},B={min:Math.min.apply(null,b),max:Math.max.apply(null,b)};
+   const ev=makeVoyageEvents('v93j',6,10,[],[]);
+   return CFG.EVENT_MAX===8&&CFG.EVENT_BASE_SEC===14&&CFG.EVENT_SPREAD===1&&CFG.EVENT_MIN===3&&
+     CFG.EVENT_JITTER===.2&&CFG.EVENT_REPEAT_CAP===2&&CFG.EVENT_PULL_WAIT===4&&
+     A.min===3&&A.max===5&&A.max-A.min>=2&&B.min===5&&B.max===7&&B.max-B.min>=2&&
+     ev.length===6&&ev.every((e,i)=>i===0||e.at>ev[i-1].at);
+ })(),'V90 时 90s 为 9–11 张；现 60s 3–5 / 90s 5–7 张，随机卡减半，单张事件更有分量');
+ add('V93-2 · 事件选项明码标价（E3）：12 类随机事件 + 相遇/航线 NPC/缉盗舰/猎人全部选项带定性代价小字',(()=>{
+   const bak=S;let ok=true,miss=[];
+   try{
+    S=makeDefaultState();S.demoMode=false;S.friends=[];S.lobby=null;S.gold=500;S.bounty=10;S.port='黑帆港';S.sta=100;
+    S.voyage={from:'黑帆港',to:'渔村港',sea:0,wx:0,segs:[0],hops:1,start:Date.now(),at:Date.now()+90000,fleet:1,mates:[],npcs:[],events:[],reveal:null,holdT:0,fight:null};
+    S.crew=[captainUnit()].concat(makeCrew(4,'v93'));
+    const chk=(t,ev)=>{const c=eventCard(ev);if(!c.opts.length){miss.push(t+':empty');ok=false;}c.opts.forEach(o=>{if(!o.h||o.h.length<2){miss.push(t+':'+o.t);ok=false;}});};
+    ['flotsam','storm','smuggler','calm','derelict','whales','wreck','signal','albatross','isle','pirate','merchant'].forEach((t,i)=>chk(t,{i:0,type:t,seed:'v93h'+i}));
+    S.voyage.mates=[{name:'测船',kind:'trader',fleet:1,cargo:{'粮食':3},crew:makeCrew(3,'mm'),from:'黑帆港',to:'渔村港',meetAt:Date.now()}];
+    chk('meet-trader',{i:0,type:'meet',mate:0,seed:'v93m1'});
+    S.voyage.mates=[{name:'劫掠队',kind:'raider',fleet:2,cargo:{},crew:makeCrew(3,'mr'),from:'黑帆港',to:'渔村港',meetAt:Date.now()}];
+    chk('meet-raider',{i:0,type:'meet',mate:0,seed:'v93m2'});
+    S.voyage.npcs=[{name:'测商船',tag:'商船',kind:'trader'}];chk('npc-trader',{i:0,type:'npc',npc:0,seed:'v93n1'});
+    S.voyage.npcs=[{name:'测海盗',tag:'劫掠小队',kind:'raider'}];chk('npc-raider',{i:0,type:'npc',npc:0,seed:'v93n2'});
+    S.voyage.npcs=[{name:'测巡官',tag:'海军',kind:'navy'}];
+    [10,90,140].forEach(b=>{S.bounty=b;chk('npc-navy-'+b,{i:0,type:'npc',npc:0,seed:'v93n3'});});
+    S.bounty=160;S.lobby=null;chk('navy-card',{i:0,type:'navy',seed:'v93k1',at:Date.now()});
+    S.bounty=260;chk('navy-card-2',{i:0,type:'navy',seed:'v93k2',at:Date.now()});
+   }catch(e){ok=false;miss.push('ERR:'+e.message);}
+   S=bak;
+   const src=eventCard.toString(),rs=renderSailing.toString();
+   return ok&&miss.length===0&&src.indexOf('O=(t,k,dis,h)')>=0&&rs.indexOf('evtip')>=0&&rs.indexOf('esc(o.h)')>=0;
+ })(),'选项按钮不变，按钮下多一行 8.5px 小字（如「可能接战 · 胜有赏金」「花 60 金 · 得 2 货」），不再盲选');
 /* v56：巡检里会临时切页验证关隘/驻守卡，收尾把真实场景切回 S.page，避免工具面板回来后画面与状态错页 */
  try{if(typeof S!=='undefined'&&S&&S.page){render();if(typeof go==='function')go(S.page);}}catch(e){}
  return out;

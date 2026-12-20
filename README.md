@@ -3,7 +3,7 @@
 海盗跑商 + 联机海域：纯静态单页（`index.html`）+ 轻量 Python 静态分发层（`app.py`）+ 云库函数（`docs/mp_v8x_cloud.sql`）。
 
 - 线上试玩：https://black-sail-seas.app.workbuddy.host/?sharecode=TY4X7JVTGX
-- 当前版本：**V90**
+- 当前版本：**V93**
 
 ## 目录
 
@@ -11,10 +11,10 @@
 | --- | --- |
 | `index.html` | 游戏本体（单文件，内联 CSS/JS；必须保留 CRLF 换行） |
 | `app.py` | 静态分发：首页 no-store、白名单分发、gzip、WebP 缓存 7 天 |
-| `audit.js` | 本地巡检（仅非线上域加载，322 项断言） |
+| `audit.js` | 本地巡检（仅非线上域加载，324 项断言） |
 | `sdk/workbuddy-cloud-sdk.js` | 同源云 SDK（账号 / 云存档 / RPC） |
 | `*_bg.webp` | 12 张场景背景（919×1976，q80，合计约 2.7 MB） |
-| `docs/mp_v8x_cloud.sql` | 各版本云端函数变更（当前库为 V89 业务函数 + V90 纯客户端字段 + V91 命名合规 `bs_name_check`/`bs_shop`/`bs_street` + V92 注册过滤 `bs_register`） |
+| `docs/mp_v8x_cloud.sql` | 各版本云端函数变更（当前库为 V89 业务函数 + V90 纯客户端字段 + V91 命名合规 `bs_name_check`/`bs_shop`/`bs_street` + V92 注册过滤 `bs_register`；V93 纯客户端，无新增 SQL） |
 
 `.tmp_ref/`、`assets/`、旧 `*_bg.jpg` 已在 `.gitignore` 中排除（本地测试脚本 / 浏览器 profile / 美术原型）。
 
@@ -47,6 +47,14 @@ python app.py        # http://127.0.0.1:3000
 - **服务端**（`docs/mp_v92_cloud.sql`，已热更）：`bs_register` 在字符集检查后追加「至少含文字」与 `bs_name_check(v_name,12,1)`，直连 RPC 同样拦截；`bs_login` 未改。
 - **存量**：现有 20 个真人账号全部通过 `bs_name_check(name,12,1)`，无需改名（账号名是主键，也不应改）。
 - 校验：本地 audit **322/322**（新增 `V92-1`）、定向 14/14 与 16/16、longfuzz×3 零失败；线上新号注册冒烟（客户端拦 + 直连 `bs_register` 拦）后按条件清理测试号。
+
+## V93 变更（2026-12-20 · 事件体验 E1 降密度 + E3 选项明码标价）
+
+- **为什么**：单机期遗留的「骑砍式优化」清单第 1 项。玩家反馈航行事件太密（90s 9–11 张）、选项只有动作看不到代价，选完才知道是坑。
+- **E1 降密度**：`EVENT_MAX 12→8`、`EVENT_BASE_SEC 8→14`、`EVENT_SPREAD 2→1`（`EVENT_MIN 3 / JITTER .2 / REPEAT_CAP 2 / PULL_WAIT 4` 不变）。60s 航程随机 3–5 张、90s 随机 5–7 张（封顶 8），单张事件更有分量；保底业务卡（相遇 / 航线 NPC / 缉盗舰 / 猎人）的既有规则不变。
+- **E3 明码标价**：`eventCard` 的选项构造由 `O(t,k,dis)` 扩为 `O(t,k,dis,h)`，每个选项带定性代价/风险小字（如 `可能接战 · 胜有赏金`、`无风险 · 无收益`、`花 30 金 · 不战`、`多半放行 · 涨声望`、`接战 · 胜夺赏金 · 败被押`）；`renderSailing` 把每个选项包成 `.evopt`（按钮 + `.evtip` 小字），12 类随机事件 + 相遇 + 航线 NPC（商船/海盗/海军三档）+ 缉盗舰 + 悬赏猎人全部覆盖；不写精确公式、不剧透结算结果（CG6 盲选约束保留，选完仍先出「⚓ 结果」卡）。
+- **范围**：纯客户端改动，无云端 SQL；联机事件战结算、组队并队等仍按既有云端逻辑。
+- 校验：本地 audit **324/324**（新增 `V93-1`、`V93-2`；CG8 断言改为新常量与 60s 3–5 / 90s 5–7）、`_v68` 14/14、`_v69` 16/16、longfuzz×3 零失败；320/360/375/390 四视口布局探针按钮全部在视口内、无横向溢出；线上真机冒烟见发布记录。
 
 ## 发布备忘
 
